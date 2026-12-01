@@ -1,3 +1,6 @@
+# Workspace gates for every pull request, including car-level crowding (#11).
+# fmt, clippy -D warnings (compiles every target), test, and rustdoc.
+# Tests stay on synthetic fixtures. This workflow does not call NJ Transit.
 name: ci
 
 on:
