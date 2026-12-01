@@ -386,6 +386,145 @@ impl TrackHub {
         }
     }
 
+    /// Stations this hub was configured with.
+    ///
+    /// # Arguments
+    ///
+    /// This method takes no arguments.
+    ///
+    /// # Returns
+    ///
+    /// The catalog subset, in poll order.
+    ///
+    /// # Errors
+    ///
+    /// This method does not return an error.
+    ///
+    /// # Panics
+    ///
+    /// This method does not panic.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use njt_gtfs_proxy::tracks::TrackHub;
+    /// use std::sync::Arc;
+    /// use std::time::Duration;
+    ///
+    /// let hub = TrackHub::new(true, false, Vec::new(), Duration::from_secs(600), None, Arc::new(njt_client::SystemClock));
+    /// assert!(!hub.boards_enabled());
+    /// ```
+    pub(crate) fn stations(&self) -> &[&'static Station] {
+        &self.stations
+    }
+
+    /// Full station-board cycle.
+    ///
+    /// # Arguments
+    ///
+    /// This method takes no arguments.
+    ///
+    /// # Returns
+    ///
+    /// The interval passed to [`TrackHub::new`].
+    ///
+    /// # Errors
+    ///
+    /// This method does not return an error.
+    ///
+    /// # Panics
+    ///
+    /// This method does not panic.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use njt_gtfs_proxy::tracks::TrackHub;
+    /// use std::sync::Arc;
+    /// use std::time::Duration;
+    ///
+    /// let hub = TrackHub::new(true, false, Vec::new(), Duration::from_secs(600), None, Arc::new(njt_client::SystemClock));
+    /// assert!(hub.enabled());
+    /// ```
+    pub(crate) fn poll_every(&self) -> Duration {
+        self.poll_every
+    }
+
+    /// Runs `visit` with the current static index.
+    ///
+    /// # Arguments
+    ///
+    /// * `visit` — Callback. It must not re-enter this hub.
+    ///
+    /// # Returns
+    ///
+    /// Whatever `visit` returns.
+    ///
+    /// # Errors
+    ///
+    /// This method does not return an error. `visit` may fail on its own.
+    ///
+    /// # Panics
+    ///
+    /// This method does not panic. A poisoned lock is recovered. `visit` may panic.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use njt_gtfs_proxy::tracks::TrackHub;
+    /// use std::sync::Arc;
+    ///
+    /// let hub = TrackHub::new(true, false, Vec::new(), std::time::Duration::from_secs(600), None, Arc::new(njt_client::SystemClock));
+    /// assert!(!hub.index_ready());
+    /// ```
+    pub(crate) fn with_index<T>(&self, visit: impl FnOnce(&StaticIndex) -> T) -> T {
+        let index = self.index.read().unwrap_or_else(|err| err.into_inner());
+        visit(&index)
+    }
+
+    /// Stores a station board that another poller already fetched.
+    ///
+    /// Crowding uses this so a station in both lists is not requested twice.
+    ///
+    /// # Arguments
+    ///
+    /// * `station` — Station the body belongs to.
+    /// * `body` — Raw `getTrainSchedule19Rec` JSON.
+    ///
+    /// # Returns
+    ///
+    /// Nothing. Rows whose track is not in the catalog are dropped by [`parse_board`].
+    ///
+    /// # Errors
+    ///
+    /// This method does not return an error.
+    ///
+    /// # Panics
+    ///
+    /// This method does not panic. A poisoned lock is recovered.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use njt_gtfs_proxy::tracks::{station, TrackHub};
+    /// use std::sync::Arc;
+    /// use std::time::Duration;
+    ///
+    /// let hub = TrackHub::new(true, true, vec![station("NY").expect("ny")], Duration::from_secs(600), None, Arc::new(njt_client::SystemClock));
+    /// assert!(!hub.boards_enabled());
+    /// ```
+    pub(crate) fn store_board(&self, station: &Station, body: &[u8]) {
+        let rows = parse_board(body, station);
+        let mut boards = self.boards.write().unwrap_or_else(|err| err.into_inner());
+        boards.insert(
+            station.code.to_string(),
+            CachedBoard {
+                rows,
+                fetched_at: self.clock.now(),
+            },
+        );
+    }
+
     /// Polls each station once per cycle until the task is aborted.
     ///
     /// # Arguments
@@ -430,17 +569,7 @@ impl TrackHub {
         loop {
             for station in &self.stations {
                 match client.fetch_station_board(station.code).await {
-                    Ok(body) => {
-                        let rows = parse_board(&body, station);
-                        let mut boards = self.boards.write().unwrap_or_else(|err| err.into_inner());
-                        boards.insert(
-                            station.code.to_string(),
-                            CachedBoard {
-                                rows,
-                                fetched_at: self.clock.now(),
-                            },
-                        );
-                    }
+                    Ok(body) => self.store_board(station, &body),
                     Err(err) => {
                         tracing::warn!(
                             station = station.code,

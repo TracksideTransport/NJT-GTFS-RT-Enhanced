@@ -23,6 +23,7 @@
 //! - [`fares`] — checked-in rail fares added to `GET /rail/gtfs.zip`.
 //! - [`light_rail`] — flat Hudson-Bergen, Newark Light Rail, and River LINE fares.
 //! - [`tracks`] — platform stops, `assigned_stop_id`, and optional station boards.
+//! - [`occupancy`] — car crowding on `/rail/vehicle-positions.pb`, off unless configured.
 //!
 //! The token manager and upstream client live in [`njt_client`] so another
 //! binary can reuse them without this HTTP server.
@@ -63,6 +64,7 @@ pub mod config;
 pub mod fares;
 pub mod http;
 pub mod light_rail;
+pub mod occupancy;
 pub mod tracks;
 
 pub use cache::FeedCache;
@@ -151,11 +153,18 @@ pub async fn run(config: Config) -> Result<(), ConfigError> {
         bus = config.bus_enabled(),
         tracks = config.tracks_enabled(),
         track_boards = config.track_boards_enabled(),
+        occupancy = config.occupancy_enabled(),
         access_key = config.access_key_required(),
         "listening"
     );
-    let (app, tracks) = config.open(Arc::new(njt_client::SystemClock))?;
-    let poller = tracks.spawn();
+    let opened = config.open(Arc::new(njt_client::SystemClock))?;
+    let app = opened.router;
+    let poller =
+        match occupancy::board_poller(opened.occupancy.enabled(), opened.tracks.boards_enabled()) {
+            occupancy::BoardPoller::Occupancy => opened.occupancy.spawn(Arc::clone(&opened.tracks)),
+            occupancy::BoardPoller::Tracks => opened.tracks.spawn(),
+            occupancy::BoardPoller::None => None,
+        };
     let listener = tokio::net::TcpListener::bind(addr)
         .await
         .map_err(|err| ConfigError::bind(addr, err))?;
