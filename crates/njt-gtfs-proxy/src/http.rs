@@ -17,6 +17,7 @@ use serde::Serialize;
 
 use crate::cache::FeedCache;
 use crate::fares::{self, FARE_HEADER, FARE_HEADER_ADDED, FARE_HEADER_PASSTHROUGH};
+use crate::occupancy::{OccupancyHub, OCCUPANCY_ADDED, OCCUPANCY_HEADER, OCCUPANCY_PASSTHROUGH};
 use crate::tracks::TrackHub;
 
 /// Header clients must send when `NJT_PROXY_ACCESS_KEY` is set.
@@ -37,6 +38,8 @@ pub(crate) struct AppState {
     pub(crate) access_key: Option<Secret>,
     /// Platform injection and trip-update enrichment.
     pub(crate) tracks: Arc<TrackHub>,
+    /// Car crowding merged into rail vehicle positions.
+    pub(crate) occupancy: Arc<OccupancyHub>,
     /// [`FARE_HEADER`] value for the rail zip last served.
     pub(crate) fare_state: Arc<FareStateMemo>,
 }
@@ -116,6 +119,12 @@ struct HealthBody {
     tracks: bool,
     /// Whether TrainData station boards are polled.
     track_boards: bool,
+    /// Whether car crowding is being polled.
+    occupancy: bool,
+    /// Trains that still have a fresh crowding reading.
+    occupancy_trains: u32,
+    /// RFC3339 UTC time of the last successful occupancy board, or null.
+    occupancy_last_success: Option<String>,
 }
 
 /// Builds the public router.
@@ -170,7 +179,8 @@ pub(crate) fn router_from_state(state: AppState) -> Router {
 ///
 /// # Returns
 ///
-/// HTTP 200 and a JSON object `{ok, rail, bus, tracks, track_boards}`.
+/// HTTP 200 and a JSON object `{ok, rail, bus, tracks, track_boards, occupancy,
+/// occupancy_trains, occupancy_last_success}`.
 ///
 /// # Errors
 ///
@@ -197,6 +207,9 @@ async fn healthz(State(state): State<AppState>) -> Json<HealthBody> {
         bus: state.bus.is_some(),
         tracks: state.tracks.enabled(),
         track_boards: state.tracks.boards_enabled(),
+        occupancy: state.occupancy.enabled(),
+        occupancy_trains: state.occupancy.train_count(),
+        occupancy_last_success: state.occupancy.last_success(),
     })
 }
 
@@ -525,14 +538,25 @@ async fn serve(state: &AppState, api: ApiKind, feed: Feed, headers: &HeaderMap) 
         })
         .await;
     let fetched = match fetched {
-        Ok((body, hit)) => Ok((prepare_trips(state, api, feed, body).await, hit)),
+        Ok((body, hit)) => {
+            let body = prepare_trips(state, api, feed, body).await;
+            let (body, occupancy_state) = prepare_vehicles(state, api, feed, body);
+            Ok((body, hit, occupancy_state))
+        }
         Err(err) => Err(err),
     };
     match fetched {
-        Ok((body, hit)) => {
+        Ok((body, hit, occupancy_state)) => {
             let fare_state = (api == ApiKind::Rail && feed == Feed::Static)
                 .then(|| state.fare_state.state_for(&body));
-            feed_response(feed, body, hit, ttl_of(state, feed), fare_state)
+            feed_response(
+                feed,
+                body,
+                hit,
+                ttl_of(state, feed),
+                fare_state,
+                occupancy_state,
+            )
         }
         Err(err) => {
             tracing::warn!(api = %api, feed = %feed, error = %err, "feed request failed");
@@ -607,6 +631,62 @@ async fn prepare_trips(
         }
     }
     state.tracks.enrich(body)
+}
+
+/// Merges cached crowding into a rail vehicle-position body.
+///
+/// The upstream bytes stay in the response cache. This runs on the way out,
+/// including cache hits. A client request does not poll TrainData.
+///
+/// # Arguments
+///
+/// * `state` — Router state.
+/// * `api` — Rail or bus.
+/// * `feed` — Which file was downloaded.
+/// * `body` — Cached or fresh bytes, after trip-update handling.
+///
+/// # Returns
+///
+/// The body to send, and the [`OCCUPANCY_HEADER`] value for rail vehicle
+/// positions. Other feeds return `None` for the header and leave `body` as
+/// passed in.
+///
+/// # Errors
+///
+/// This function does not return an error. An undecodable body is served
+/// unchanged with `passthrough`.
+///
+/// # Panics
+///
+/// This function does not panic.
+///
+/// # Examples
+///
+/// ```
+/// use njt_gtfs_proxy::occupancy::{OCCUPANCY_ADDED, OCCUPANCY_PASSTHROUGH};
+///
+/// assert_eq!(OCCUPANCY_ADDED, "added");
+/// assert_eq!(OCCUPANCY_PASSTHROUGH, "passthrough");
+/// ```
+fn prepare_vehicles(
+    state: &AppState,
+    api: ApiKind,
+    feed: Feed,
+    body: bytes::Bytes,
+) -> (bytes::Bytes, Option<&'static str>) {
+    if api != ApiKind::Rail || feed != Feed::VehiclePositions {
+        return (body, None);
+    }
+    if !state.occupancy.enabled() {
+        return (body, Some(OCCUPANCY_PASSTHROUGH));
+    }
+    let merged = state
+        .tracks
+        .with_index(|index| state.occupancy.apply(&body, index));
+    match merged {
+        Some(bytes) => (bytes::Bytes::from(bytes), Some(OCCUPANCY_ADDED)),
+        None => (body, Some(OCCUPANCY_PASSTHROUGH)),
+    }
 }
 
 /// Returns the client for `api`.
@@ -688,6 +768,8 @@ fn ttl_of(state: &AppState, feed: Feed) -> Duration {
 /// * `ttl` — Value used for `Cache-Control: max-age`.
 /// * `fare_state` — [`FARE_HEADER`] value for the rail static zip, from
 ///   [`FareStateMemo::state_for`]. `None` for every other feed.
+/// * `occupancy_state` — [`OCCUPANCY_HEADER`] value for rail vehicle positions.
+///   `None` for every other feed.
 ///
 /// # Returns
 ///
@@ -715,6 +797,7 @@ fn feed_response(
     hit: bool,
     ttl: Duration,
     fare_state: Option<&'static str>,
+    occupancy_state: Option<&'static str>,
 ) -> Response {
     let cache_control = format!("max-age={}", ttl.as_secs());
     let hit_label = if hit { "hit" } else { "miss" };
@@ -725,6 +808,9 @@ fn feed_response(
         .header("x-cache", hit_label);
     if let Some(fare_state) = fare_state {
         builder = builder.header(FARE_HEADER, fare_state);
+    }
+    if let Some(occupancy_state) = occupancy_state {
+        builder = builder.header(OCCUPANCY_HEADER, occupancy_state);
     }
     builder.body(Body::from(body)).unwrap_or_else(|_| {
         json_error(

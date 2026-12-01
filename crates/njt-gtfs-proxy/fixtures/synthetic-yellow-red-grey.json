@@ -1,0 +1,98 @@
+{
+  "_note": "SYNTHETIC. Colors and percentages were written by hand to show the colour codes the Android app recognises (#FFD300 yellow, #FF0000 red, anything else grey). Not an NJ Transit capture.",
+  "ITEM": {
+    "SCHED_DEP_DATE": "01-Dec-2026 03:52:30 PM",
+    "DESTINATION": "New York",
+    "TRACK": "2",
+    "LINE": "Northeast Corrdr",
+    "TRAIN_ID": "3154",
+    "CONNECTING_TRAIN_ID": "",
+    "STATUS": " ",
+    "SEC_LATE": "0",
+    "LAST_MODIFIED": "01-Dec-2026 03:04:48 PM",
+    "BACKCOLOR": "#000000 ",
+    "FORECOLOR": "#FFFFFF",
+    "SHADOWCOLOR": "",
+    "GPSLATITUDE": "40.5019",
+    "GPSLONGITUDE": "-74.4397",
+    "GPSTIME": "01-Dec-2026 03:04:44 PM",
+    "STATION_POSITION": "1",
+    "LINECODE": "NE",
+    "LINEABBREVIATION": "NEC",
+    "INLINEMSG": "",
+    "CAPACITY": [
+      {
+        "VEHICLE_NO": "3154",
+        "LATITUDE": "40.7500480000",
+        "LONGITUDE": "-73.9923660000",
+        "CREATED_TIME": "01-Dec-2026 03:05:25 PM",
+        "VEHICLE_TYPE": "1",
+        "CUR_PERCENTAGE": "118",
+        "CUR_CAPACITY_COLOR": "#FF0000",
+        "CUR_PASSENGER_COUNT": "630",
+        "PREV_PERCENTAGE": "3",
+        "PREV_CAPACITY_COLOR": " #0B6623",
+        "PREV_PASSENGER_COUNT": "15",
+        "SECTIONS": [
+          {
+            "SECTION_POSITION": "Back",
+            "CUR_PERCENTAGE": "1",
+            "CUR_CAPACITY_COLOR": "#0B6623",
+            "CUR_PASSENGER_COUNT": "9",
+            "CARS": [
+              {
+                "CAR_NO": "7525",
+                "CAR_POSITION": "7",
+                "CAR_REST": false,
+                "CUR_PERCENTAGE": "121",
+                "CUR_CAPACITY_COLOR": "#FF0000",
+                "CUR_PASSENGER_COUNT": "160"
+              }
+            ]
+          },
+          {
+            "SECTION_POSITION": "Front",
+            "CUR_PERCENTAGE": "3",
+            "CUR_CAPACITY_COLOR": "#0B6623",
+            "CUR_PASSENGER_COUNT": "6",
+            "CARS": [
+              {
+                "CAR_NO": "7617",
+                "CAR_POSITION": "2",
+                "CAR_REST": false,
+                "CUR_PERCENTAGE": "8",
+                "CUR_CAPACITY_COLOR": "#0B6623",
+                "CUR_PASSENGER_COUNT": "11"
+              },
+              {
+                "CAR_NO": "7628",
+                "CAR_POSITION": "4",
+                "CAR_REST": false,
+                "CUR_PERCENTAGE": "0",
+                "CUR_CAPACITY_COLOR": "#000000",
+                "CUR_PASSENGER_COUNT": "0"
+              }
+            ]
+          },
+          {
+            "SECTION_POSITION": "Middle",
+            "CUR_PERCENTAGE": "0",
+            "CUR_CAPACITY_COLOR": "#0B6623",
+            "CUR_PASSENGER_COUNT": "0",
+            "CARS": [
+              {
+                "CAR_NO": "7548",
+                "CAR_POSITION": "5",
+                "CAR_REST": false,
+                "CUR_PERCENTAGE": "62",
+                "CUR_CAPACITY_COLOR": "#FFD300",
+                "CUR_PASSENGER_COUNT": "82"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "STOPS": []
+  }
+}

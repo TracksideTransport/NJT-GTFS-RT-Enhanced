@@ -115,6 +115,9 @@ async fn healthz_reports_enabled_apis() {
     assert!(body.contains("\"ok\":true"));
     assert!(body.contains("\"rail\":true"));
     assert!(body.contains("\"bus\":false"));
+    assert!(body.contains("\"occupancy\":false"));
+    assert!(body.contains("\"occupancy_trains\":0"));
+    assert!(body.contains("\"occupancy_last_success\":null"));
 }
 
 #[tokio::test]
@@ -147,6 +150,7 @@ async fn rail_feeds_use_zip_and_protobuf_types() {
         headers.get("content-type").unwrap().to_str().unwrap(),
         "application/x-protobuf"
     );
+    assert_eq!(headers.get("x-njt-occupancy").unwrap(), "passthrough");
     let (status, _, _) = get(router, "/rail/alerts.pb", None).await;
     assert_eq!(status, StatusCode::OK);
 }

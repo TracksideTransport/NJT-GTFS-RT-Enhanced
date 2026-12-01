@@ -16,6 +16,7 @@ use njt_client::{
 
 use crate::cache::FeedCache;
 use crate::http::{router_from_state, AppState};
+use crate::occupancy::OccupancyHub;
 use crate::tracks::{resolve_codes, TrackHub, STATIONS};
 
 /// `NJT_ENV`. `production` (default) or `test`.
@@ -50,6 +51,14 @@ pub const ENV_TRACK_BOARDS: &str = "NJT_TRACK_BOARDS";
 pub const ENV_TRACK_STATIONS: &str = "NJT_TRACK_STATIONS";
 /// `NJT_TRACK_POLL_SECS`. Full station-board cycle when boards are on. Default 600.
 pub const ENV_TRACK_POLL: &str = "NJT_TRACK_POLL_SECS";
+/// `NJT_OCCUPANCY`. `off` (default). `on` polls TrainData boards for car crowding.
+pub const ENV_OCCUPANCY: &str = "NJT_OCCUPANCY";
+/// `NJT_OCCUPANCY_STATIONS`. Comma-separated station codes. Default `SE,NP,MP,TR`.
+pub const ENV_OCCUPANCY_STATIONS: &str = "NJT_OCCUPANCY_STATIONS";
+/// `NJT_OCCUPANCY_POLL_SECS`. Full crowding cycle. Default 180. Range 120–86400.
+pub const ENV_OCCUPANCY_POLL: &str = "NJT_OCCUPANCY_POLL_SECS";
+/// `NJT_OCCUPANCY_MAX_AGE_SECS`. Drop a reading older than this. Default 1200.
+pub const ENV_OCCUPANCY_MAX_AGE: &str = "NJT_OCCUPANCY_MAX_AGE_SECS";
 
 /// Listen address used when `NJT_PROXY_BIND` is unset.
 const DEFAULT_BIND: &str = "127.0.0.1:8080";
@@ -67,6 +76,20 @@ const DEFAULT_TRACK_POLL: u64 = 600;
 const MIN_TRACK_POLL: u64 = 120;
 /// Longest accepted board cycle.
 const MAX_TRACK_POLL: u64 = 24 * 60 * 60;
+/// Default crowding cycle. Four stations at this interval stay near 2,000 calls a day.
+const DEFAULT_OCCUPANCY_POLL: u64 = 180;
+/// Shortest accepted crowding cycle. Matches [`MIN_TRACK_POLL`].
+const MIN_OCCUPANCY_POLL: u64 = 120;
+/// Longest accepted crowding cycle.
+const MAX_OCCUPANCY_POLL: u64 = 24 * 60 * 60;
+/// Default maximum age of a `CREATED_TIME` reading.
+const DEFAULT_OCCUPANCY_MAX_AGE: u64 = 1200;
+/// Shortest accepted reading age. Zero would drop every reading.
+const MIN_OCCUPANCY_MAX_AGE: u64 = 60;
+/// Longest accepted reading age.
+const MAX_OCCUPANCY_MAX_AGE: u64 = 24 * 60 * 60;
+/// Mid-route stations whose boards carry `CAPACITY` for trains already under way.
+const DEFAULT_OCCUPANCY_STATIONS: &[&str] = &["SE", "NP", "MP", "TR"];
 
 /// Which NJ Transit deployment the default origins point at.
 ///
@@ -344,6 +367,14 @@ pub struct Config {
     track_stations: Vec<&'static crate::tracks::Station>,
     /// Seconds between station-board cycles.
     track_poll: Duration,
+    /// Poll TrainData boards for car crowding.
+    occupancy: bool,
+    /// Stations whose boards are parsed for `CAPACITY`.
+    occupancy_stations: Vec<&'static crate::tracks::Station>,
+    /// Seconds for one full crowding cycle.
+    occupancy_poll: Duration,
+    /// Drop a `CREATED_TIME` older than this.
+    occupancy_max_age: Duration,
 }
 
 impl Config {
@@ -470,6 +501,27 @@ impl Config {
         )?;
         let track_stations = parse_stations(values.get(ENV_TRACK_STATIONS).map(String::as_str))?;
         let track_poll = parse_track_poll(values.get(ENV_TRACK_POLL).map(String::as_str))?;
+        let occupancy = parse_switch(
+            values.get(ENV_OCCUPANCY).map(String::as_str),
+            ENV_OCCUPANCY,
+            false,
+        )?;
+        let occupancy_stations =
+            parse_occupancy_stations(values.get(ENV_OCCUPANCY_STATIONS).map(String::as_str))?;
+        let occupancy_poll = parse_ranged_secs(
+            values.get(ENV_OCCUPANCY_POLL).map(String::as_str),
+            ENV_OCCUPANCY_POLL,
+            DEFAULT_OCCUPANCY_POLL,
+            MIN_OCCUPANCY_POLL,
+            MAX_OCCUPANCY_POLL,
+        )?;
+        let occupancy_max_age = parse_ranged_secs(
+            values.get(ENV_OCCUPANCY_MAX_AGE).map(String::as_str),
+            ENV_OCCUPANCY_MAX_AGE,
+            DEFAULT_OCCUPANCY_MAX_AGE,
+            MIN_OCCUPANCY_MAX_AGE,
+            MAX_OCCUPANCY_MAX_AGE,
+        )?;
         Ok(Self {
             environment,
             bind,
@@ -485,6 +537,10 @@ impl Config {
             track_boards,
             track_stations,
             track_poll,
+            occupancy,
+            occupancy_stations,
+            occupancy_poll,
+            occupancy_max_age,
         })
     }
 
@@ -703,6 +759,42 @@ impl Config {
         self.tracks_enabled && self.track_boards
     }
 
+    /// Reports whether the operator asked for car-level crowding.
+    ///
+    /// # Arguments
+    ///
+    /// This method takes no arguments.
+    ///
+    /// # Returns
+    ///
+    /// `true` when `NJT_OCCUPANCY` is `on`. Polling still needs rail credentials
+    /// and at least one station. The default is off.
+    ///
+    /// # Errors
+    ///
+    /// This method does not return an error.
+    ///
+    /// # Panics
+    ///
+    /// This method does not panic.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use njt_gtfs_proxy::Config;
+    ///
+    /// let config = Config::from_vars(None::<(&str, &str)>).expect("defaults");
+    /// assert!(!config.occupancy_enabled());
+    /// let on = Config::from_vars([("NJT_OCCUPANCY", "on")]).expect("on");
+    /// assert!(on.occupancy_enabled());
+    /// assert!(Config::from_vars([("NJT_OCCUPANCY_STATIONS", "NOPE")]).is_err());
+    /// assert!(Config::from_vars([("NJT_OCCUPANCY_POLL_SECS", "10")]).is_err());
+    /// assert!(Config::from_vars([("NJT_OCCUPANCY_MAX_AGE_SECS", "1")]).is_err());
+    /// ```
+    pub fn occupancy_enabled(&self) -> bool {
+        self.occupancy
+    }
+
     /// Builds the HTTP router, opening the token cache if one was configured.
     ///
     /// # Arguments
@@ -775,10 +867,10 @@ impl Config {
     /// let _router = config.router_with_clock(clock).expect("router");
     /// ```
     pub fn router_with_clock(&self, clock: Arc<dyn Clock>) -> Result<axum::Router, ConfigError> {
-        Ok(self.open(clock)?.0)
+        Ok(self.open(clock)?.router)
     }
 
-    /// Builds the router and the track hub that [`crate::run`] polls.
+    /// Builds the router and the hubs that [`crate::run`] polls.
     ///
     /// # Arguments
     ///
@@ -786,7 +878,7 @@ impl Config {
     ///
     /// # Returns
     ///
-    /// The router and the hub. The router holds another handle to the same hub.
+    /// The router and the hubs. The router holds another handle to each hub.
     /// [`crate::run`] spawns board polling; [`Config::router`] does not.
     ///
     /// # Errors
@@ -807,10 +899,7 @@ impl Config {
     ///     .router()
     ///     .expect("router");
     /// ```
-    pub(crate) fn open(
-        &self,
-        clock: Arc<dyn Clock>,
-    ) -> Result<(axum::Router, Arc<TrackHub>), ConfigError> {
+    pub(crate) fn open(&self, clock: Arc<dyn Clock>) -> Result<Opened, ConfigError> {
         let store = match &self.token_cache {
             Some(path) => {
                 TokenStore::open(path).map_err(|err| ConfigError::new(err.to_string()))?
@@ -829,7 +918,8 @@ impl Config {
             store.clone(),
             clock.clone(),
         )?;
-        let train_data = if self.track_boards_enabled() {
+        let needs_train_data = self.track_boards_enabled() || (self.occupancy && rail.is_some());
+        let train_data = if needs_train_data {
             self.build_api(ApiKind::TrainData, self.rail.as_ref(), store, clock.clone())?
         } else {
             drop(store);
@@ -840,6 +930,14 @@ impl Config {
             self.track_boards_enabled(),
             self.track_stations.clone(),
             self.track_poll,
+            train_data.clone(),
+            clock.clone(),
+        ));
+        let occupancy = Arc::new(OccupancyHub::new(
+            self.occupancy && rail.is_some(),
+            self.occupancy_stations.clone(),
+            self.occupancy_poll,
+            self.occupancy_max_age,
             train_data,
             clock.clone(),
         ));
@@ -849,9 +947,14 @@ impl Config {
             cache: FeedCache::new(self.rt_ttl, self.static_ttl, clock),
             access_key: self.access_key.clone(),
             tracks: Arc::clone(&tracks),
+            occupancy: Arc::clone(&occupancy),
             fare_state: Arc::default(),
         };
-        Ok((router_from_state(state), tracks))
+        Ok(Opened {
+            router: router_from_state(state),
+            tracks,
+            occupancy,
+        })
     }
 
     /// Builds one API client, or returns `None` when credentials are absent.
@@ -959,7 +1062,21 @@ fn is_known(key: &str) -> bool {
             | ENV_TRACK_BOARDS
             | ENV_TRACK_STATIONS
             | ENV_TRACK_POLL
+            | ENV_OCCUPANCY
+            | ENV_OCCUPANCY_STATIONS
+            | ENV_OCCUPANCY_POLL
+            | ENV_OCCUPANCY_MAX_AGE
     )
+}
+
+/// Router plus the hubs [`crate::run`] polls.
+pub(crate) struct Opened {
+    /// Axum router. It holds its own handles to the hubs.
+    pub(crate) router: axum::Router,
+    /// Platform injection, trip updates, and the track-board cache.
+    pub(crate) tracks: Arc<TrackHub>,
+    /// Car crowding cache. Polls station boards when it is enabled.
+    pub(crate) occupancy: Arc<OccupancyHub>,
 }
 
 /// Parses a socket address, using the localhost default when unset.
@@ -1260,6 +1377,103 @@ fn parse_track_poll(raw: Option<&str>) -> Result<Duration, ConfigError> {
     if !(MIN_TRACK_POLL..=MAX_TRACK_POLL).contains(&seconds) {
         return Err(ConfigError::new(format!(
             "NJT_TRACK_POLL_SECS must be between {MIN_TRACK_POLL} and {MAX_TRACK_POLL} seconds"
+        )));
+    }
+    Ok(Duration::from_secs(seconds))
+}
+
+/// Resolves `NJT_OCCUPANCY_STATIONS` or returns Secaucus, Newark Penn, Metropark, and Trenton.
+///
+/// # Arguments
+///
+/// * `raw` — Comma-separated station codes.
+///
+/// # Returns
+///
+/// Catalog stations in the requested order.
+///
+/// # Errors
+///
+/// Returns [`ConfigError`] when a code is not in the catalog, or when the value
+/// names no station.
+///
+/// # Panics
+///
+/// This function does not panic.
+///
+/// # Examples
+///
+/// ```
+/// use njt_gtfs_proxy::Config;
+///
+/// assert!(Config::from_vars([("NJT_OCCUPANCY_STATIONS", "SE,NP")]).is_ok());
+/// assert!(Config::from_vars([("NJT_OCCUPANCY_STATIONS", ",")]).is_err());
+/// ```
+fn parse_occupancy_stations(
+    raw: Option<&str>,
+) -> Result<Vec<&'static crate::tracks::Station>, ConfigError> {
+    let Some(raw) = raw.map(str::trim).filter(|value| !value.is_empty()) else {
+        return resolve_codes(DEFAULT_OCCUPANCY_STATIONS.iter().copied()).map_err(|code| {
+            ConfigError::new(format!("NJT_OCCUPANCY_STATIONS has unknown station {code}"))
+        });
+    };
+    let stations = resolve_codes(raw.split(',')).map_err(|code| {
+        ConfigError::new(format!("NJT_OCCUPANCY_STATIONS has unknown station {code}"))
+    })?;
+    if stations.is_empty() {
+        return Err(ConfigError::new(
+            "NJT_OCCUPANCY_STATIONS names no station; leave it unset for the built-in list",
+        ));
+    }
+    Ok(stations)
+}
+
+/// Parses a whole number of seconds inside an inclusive range.
+///
+/// # Arguments
+///
+/// * `raw` — Variable value.
+/// * `name` — Variable name used in errors.
+/// * `default` — Value used when the variable is unset.
+/// * `min` — Inclusive lower bound.
+/// * `max` — Inclusive upper bound.
+///
+/// # Returns
+///
+/// The duration.
+///
+/// # Errors
+///
+/// Returns [`ConfigError`] when the value is not an integer in `min..=max`.
+///
+/// # Panics
+///
+/// This function does not panic.
+///
+/// # Examples
+///
+/// ```
+/// use njt_gtfs_proxy::Config;
+///
+/// assert!(Config::from_vars([("NJT_OCCUPANCY_POLL_SECS", "180")]).is_ok());
+/// assert!(Config::from_vars([("NJT_OCCUPANCY_MAX_AGE_SECS", "86401")]).is_err());
+/// ```
+fn parse_ranged_secs(
+    raw: Option<&str>,
+    name: &str,
+    default: u64,
+    min: u64,
+    max: u64,
+) -> Result<Duration, ConfigError> {
+    let Some(raw) = raw.map(str::trim).filter(|value| !value.is_empty()) else {
+        return Ok(Duration::from_secs(default));
+    };
+    let seconds: u64 = raw
+        .parse()
+        .map_err(|_| ConfigError::new(format!("{name} must be a whole number of seconds")))?;
+    if !(min..=max).contains(&seconds) {
+        return Err(ConfigError::new(format!(
+            "{name} must be between {min} and {max} seconds"
         )));
     }
     Ok(Duration::from_secs(seconds))
