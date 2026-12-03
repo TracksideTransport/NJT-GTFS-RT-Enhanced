@@ -7,7 +7,7 @@ use axum::http::{Request, StatusCode};
 use chrono::{TimeZone, Utc};
 use http_body_util::BodyExt;
 use njt_client::ManualClock;
-use njt_gtfs_proxy::Config;
+use njt_gtfs_rt_enhanced::Config;
 use tower::ServiceExt;
 use wiremock::matchers::{method, path};
 use wiremock::{Mock, MockServer, ResponseTemplate};

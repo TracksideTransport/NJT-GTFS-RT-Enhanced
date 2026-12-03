@@ -1,6 +1,8 @@
-# njt-gtfs-proxy
+# NJT-GTFS-RT-Enhanced
 
-Local proxy that turns NJ Transit's token-authenticated GTFS APIs into plain GET URLs.
+Formerly **njt-gtfs-proxy**. A local process that turns NJ Transit's token-authenticated GTFS APIs into plain GET URLs.
+
+The Cargo package and binary are `njt-gtfs-rt-enhanced`. Environment variable names (`NJT_*`) are unchanged, including `NJT_PROXY_BIND` and `NJT_PROXY_ACCESS_KEY`, so existing configs keep working. The GitHub repository is [TracksideTransport/NJT-GTFS-RT-Enhanced](https://github.com/TracksideTransport/NJT-GTFS-RT-Enhanced); the previous `njt-gtfs-proxy` URL redirects there.
 
 GTFS clients only know how to GET a static zip and GTFS-Realtime protobufs. NJ Transit's rail and bus developer APIs instead require `POST` with `multipart/form-data` and a short-lived token. This process holds your credentials, caches the token, and serves the feeds.
 
@@ -243,8 +245,8 @@ Rust 1.85 or newer.
 ```bash
 export NJT_RAIL_USERNAME='your-username'
 export NJT_RAIL_PASSWORD='your-password'
-export NJT_TOKEN_CACHE="$HOME/.config/njt-gtfs-proxy/tokens.json"
-cargo run --release --locked -p njt-gtfs-proxy
+export NJT_TOKEN_CACHE="$HOME/.config/njt-gtfs-rt-enhanced/tokens.json"
+cargo run --release --locked -p njt-gtfs-rt-enhanced
 ```
 
 Add `NJT_BUS_USERNAME` and `NJT_BUS_PASSWORD` when you want bus feeds. Use `NJT_ENV=test` with the test credentials from the registration email.
@@ -254,17 +256,17 @@ Add `NJT_BUS_USERNAME` and `NJT_BUS_PASSWORD` when you want bus feeds. Use `NJT_
 The image is multi-arch. Buildx builds each platform from the same Dockerfile.
 
 ```bash
-docker buildx build --platform linux/amd64,linux/arm64 -t njt-gtfs-proxy .
+docker buildx build --platform linux/amd64,linux/arm64 -t njt-gtfs-rt-enhanced .
 docker run --rm -p 127.0.0.1:8080:8080 \
   -e NJT_RAIL_USERNAME \
   -e NJT_RAIL_PASSWORD \
   -e NJT_PROXY_ACCESS_KEY \
-  -e NJT_TOKEN_CACHE=/var/lib/njt-gtfs-proxy/tokens.json \
-  -v njt-tokens:/var/lib/njt-gtfs-proxy \
-  njt-gtfs-proxy
+  -e NJT_TOKEN_CACHE=/var/lib/njt-gtfs-rt-enhanced/tokens.json \
+  -v njt-tokens:/var/lib/njt-gtfs-rt-enhanced \
+  njt-gtfs-rt-enhanced
 ```
 
-Inside the container the server listens on `0.0.0.0:8080` so a published port works. The `-p 127.0.0.1:8080:8080` form keeps it on the host loopback. Set the access key before you publish the port on any other interface. The volume keeps the token file across restarts so a redeploy does not spend a rail `getToken` call.
+Inside the container the server listens on `0.0.0.0:8080` so a published port works. The `-p 127.0.0.1:8080:8080` form keeps it on the host loopback. Set the access key before you publish the port on any other interface. The volume keeps the token file across restarts so a redeploy does not spend a rail `getToken` call. The image was previously tagged `njt-gtfs-proxy`, and example token paths were `$HOME/.config/njt-gtfs-proxy/tokens.json` and `/var/lib/njt-gtfs-proxy`. Point `NJT_TOKEN_CACHE` at your existing file if you already have one.
 
 ## gtfs-mcp
 
@@ -402,7 +404,7 @@ GTFS_MCP_HTTP_HEADERS = "{\"x-njt-proxy-key\":\"replace-me\"}"
 ## Layout
 
 - `crates/njt-client` — reusable rail and bus client, token manager, and mode-`0600` cache. A second binary can depend on this crate without the HTTP server.
-- `crates/njt-gtfs-proxy` — axum GET server, response cache, rail fare files, track assignments, and car crowding and consist on vehicle positions.
+- `crates/njt-gtfs-rt-enhanced` — axum GET server, response cache, rail fare files, track assignments, and car crowding and consist on vehicle positions.
 - `data/fares/` — checked-in 2026 rail fare tables and the PDFs they were read from. `scripts/refresh_fares.py` rebuilds the CSVs.
 
 Tests talk to a local mock only. They use placeholder usernames and fake tokens.

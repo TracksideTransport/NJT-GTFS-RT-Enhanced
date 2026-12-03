@@ -30,7 +30,7 @@ GET /rail/vehicle-positions.pb
   -> protobuf + x-njt-occupancy
 ```
 
-`OccupancyHub` lives in `crates/njt-gtfs-proxy/src/occupancy/`. It does not mint tokens. `Config::open` builds one TrainData `Client` when either track boards or crowding need it, with the same `TokenStore` as rail, and clones that client into the hub that polls.
+`OccupancyHub` lives in `crates/njt-gtfs-rt-enhanced/src/occupancy/`. It does not mint tokens. `Config::open` builds one TrainData `Client` when either track boards or crowding need it, with the same `TokenStore` as rail, and clones that client into the hub that polls.
 
 When crowding is off, `run` still starts `TrackHub::spawn` exactly as today.
 
@@ -150,7 +150,7 @@ With the default track-board list also on, `SE`, `NP`, `MP`, and `TR` are in bot
 Synthetic fixtures only.
 
 - Inline JSON for empty `CAPACITY`, each colour, a leading space, sorting, gaps, stale time, leading-zero match, and a pre-set upstream occupancy.
-- `crates/njt-gtfs-proxy/fixtures/synthetic-yellow-red-grey.json` for the hand-written yellow, red, and grey cars. The file’s `_note` says it is synthetic. Positions are not contiguous, so the test expects a train-level red status and no carriage list.
+- `crates/njt-gtfs-rt-enhanced/fixtures/synthetic-yellow-red-grey.json` for the hand-written yellow, red, and grey cars. The file’s `_note` says it is synthetic. Positions are not contiguous, so the test expects a train-level red status and no carriage list.
 - A `BoardFetcher` test double. One poll round records `fetch_station_board` calls and nothing else. A station that is in both the track list and the occupancy list is requested once.
 - HTTP tests against wiremock, as the existing proxy tests do. With crowding off, the vehicle response is unchanged and `x-njt-occupancy` is `passthrough`. With crowding on and an empty cache, the header is still `passthrough` and the board path is not called during the GET. `/healthz` shows the new fields.
 

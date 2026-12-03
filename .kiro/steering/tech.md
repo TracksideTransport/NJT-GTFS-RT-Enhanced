@@ -2,7 +2,7 @@
 
 ## Stack
 
-- Rust 1.85 or newer. Edition 2021. Two workspace crates: `njt-client` and `njt-gtfs-proxy`. There is no default package, so Cargo commands pass `--workspace`.
+- Rust 1.85 or newer. Edition 2021. Two workspace crates: `njt-client` and `njt-gtfs-rt-enhanced`. There is no default package, so Cargo commands pass `--workspace`.
 - HTTP server: axum 0.8 on Tokio.
 - Upstream client: reqwest (rustls) inside `njt-client`. Tokens go through `TokenManager` and an optional mode-`0600` file (`NJT_TOKEN_CACHE`).
 - GTFS-Realtime: `gtfs-realtime` 0.2 (prost). Vehicle occupancy uses `VehiclePosition.occupancy_status`, `occupancy_percentage`, and `multi_carriage_details` (`CarriageDetails`).

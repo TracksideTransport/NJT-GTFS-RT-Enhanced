@@ -8,7 +8,7 @@
 //! # Examples
 //!
 //! ```
-//! use njt_gtfs_proxy::tracks::{board_calls_per_day, track_from_headsign};
+//! use njt_gtfs_rt_enhanced::tracks::{board_calls_per_day, track_from_headsign};
 //!
 //! assert_eq!(track_from_headsign("Track:1"), Some("1"));
 //! assert_eq!(board_calls_per_day(10, 600), 1440);

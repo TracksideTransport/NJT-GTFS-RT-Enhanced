@@ -27,7 +27,7 @@
 //! A body that is not a GTFS zip is returned unchanged:
 //!
 //! ```
-//! use njt_gtfs_proxy::augment_rail_gtfs;
+//! use njt_gtfs_rt_enhanced::augment_rail_gtfs;
 //!
 //! let augmented = augment_rail_gtfs(b"not-a-zip").expect("passthrough");
 //! assert!(!augmented.fares_added);
@@ -141,7 +141,7 @@ impl FareError {
     /// Passthrough of a non-zip body does not use this error:
     ///
     /// ```
-    /// use njt_gtfs_proxy::augment_rail_gtfs;
+    /// use njt_gtfs_rt_enhanced::augment_rail_gtfs;
     ///
     /// assert!(augment_rail_gtfs(b"not-a-zip").is_ok());
     /// ```
@@ -232,7 +232,7 @@ struct Catalog {
 /// # Examples
 ///
 /// ```
-/// use njt_gtfs_proxy::augment_rail_gtfs;
+/// use njt_gtfs_rt_enhanced::augment_rail_gtfs;
 ///
 /// assert!(!augment_rail_gtfs(b"x").unwrap().fares_added);
 /// ```
@@ -271,7 +271,7 @@ impl Catalog {
     /// Parsing is what [`augment_rail_gtfs`] does on first use:
     ///
     /// ```
-    /// use njt_gtfs_proxy::augment_rail_gtfs;
+    /// use njt_gtfs_rt_enhanced::augment_rail_gtfs;
     ///
     /// assert!(!augment_rail_gtfs(b"x").unwrap().fares_added);
     /// ```
@@ -310,7 +310,7 @@ impl Catalog {
 /// See [`augment_rail_gtfs`].
 ///
 /// ```
-/// use njt_gtfs_proxy::augment_rail_gtfs;
+/// use njt_gtfs_rt_enhanced::augment_rail_gtfs;
 ///
 /// assert!(augment_rail_gtfs(b"x").is_ok());
 /// ```
@@ -364,7 +364,7 @@ fn read_fares(text: &str) -> Result<Vec<Fare>, FareError> {
 /// See [`augment_rail_gtfs`].
 ///
 /// ```
-/// use njt_gtfs_proxy::augment_rail_gtfs;
+/// use njt_gtfs_rt_enhanced::augment_rail_gtfs;
 ///
 /// assert!(augment_rail_gtfs(b"x").is_ok());
 /// ```
@@ -413,7 +413,7 @@ fn read_stations(text: &str) -> Result<HashMap<String, StationArea>, FareError> 
 /// Each zone becomes an area in the augmented zip. See [`augment_rail_gtfs`].
 ///
 /// ```
-/// use njt_gtfs_proxy::augment_rail_gtfs;
+/// use njt_gtfs_rt_enhanced::augment_rail_gtfs;
 ///
 /// assert!(augment_rail_gtfs(b"x").is_ok());
 /// ```
@@ -473,7 +473,7 @@ fn read_zones(text: &str) -> Result<HashMap<String, Vec<ZoneArea>>, FareError> {
 /// See [`augment_rail_gtfs`].
 ///
 /// ```
-/// use njt_gtfs_proxy::augment_rail_gtfs;
+/// use njt_gtfs_rt_enhanced::augment_rail_gtfs;
 ///
 /// assert!(augment_rail_gtfs(b"x").is_ok());
 /// ```
@@ -517,7 +517,7 @@ fn column(
 /// # Examples
 ///
 /// ```
-/// use njt_gtfs_proxy::augment_rail_gtfs;
+/// use njt_gtfs_rt_enhanced::augment_rail_gtfs;
 ///
 /// let augmented = augment_rail_gtfs(b"not-a-zip").expect("passthrough");
 /// assert!(!augmented.fares_added);
@@ -599,7 +599,7 @@ pub fn augment_rail_gtfs(zip_bytes: &[u8]) -> Result<AugmentedGtfs, FareError> {
 /// # Examples
 ///
 /// ```
-/// use njt_gtfs_proxy::fares::zip_has_fare_rules;
+/// use njt_gtfs_rt_enhanced::fares::zip_has_fare_rules;
 ///
 /// assert!(!zip_has_fare_rules(b"not-a-zip"));
 /// ```
@@ -642,7 +642,7 @@ pub fn zip_has_fare_rules(zip_bytes: &[u8]) -> bool {
 /// A body that is not a zip is returned unchanged:
 ///
 /// ```
-/// use njt_gtfs_proxy::inherit_track_fare_areas;
+/// use njt_gtfs_rt_enhanced::inherit_track_fare_areas;
 ///
 /// let body = b"not-a-zip";
 /// assert_eq!(inherit_track_fare_areas(body).expect("passthrough"), body);
@@ -793,7 +793,7 @@ pub fn inherit_track_fare_areas(zip_bytes: &[u8]) -> Result<Vec<u8>, FareError> 
 /// # Examples
 ///
 /// ```
-/// use njt_gtfs_proxy::augment_rail_gtfs;
+/// use njt_gtfs_rt_enhanced::augment_rail_gtfs;
 ///
 /// assert!(augment_rail_gtfs(b"x").is_ok());
 /// ```
@@ -835,7 +835,7 @@ fn fare_base_stop(stop_id: &str) -> Option<&str> {
 /// Generation drops these pairs inside [`augment_rail_gtfs`].
 ///
 /// ```
-/// use njt_gtfs_proxy::augment_rail_gtfs;
+/// use njt_gtfs_rt_enhanced::augment_rail_gtfs;
 ///
 /// assert!(augment_rail_gtfs(b"x").is_ok());
 /// ```
@@ -912,7 +912,7 @@ const LINE_TRANSFERS: &[(&str, &str, &str)] = &[
 /// [`augment_rail_gtfs`] writes these rows for a rail zip that has the stops.
 ///
 /// ```
-/// use njt_gtfs_proxy::augment_rail_gtfs;
+/// use njt_gtfs_rt_enhanced::augment_rail_gtfs;
 ///
 /// assert!(augment_rail_gtfs(b"x").is_ok());
 /// ```
@@ -1043,7 +1043,7 @@ struct Generated {
 /// Generation runs inside [`augment_rail_gtfs`].
 ///
 /// ```
-/// use njt_gtfs_proxy::augment_rail_gtfs;
+/// use njt_gtfs_rt_enhanced::augment_rail_gtfs;
 ///
 /// assert!(augment_rail_gtfs(b"x").is_ok());
 /// ```
@@ -1296,7 +1296,7 @@ struct Product {
 /// See [`augment_rail_gtfs`].
 ///
 /// ```
-/// use njt_gtfs_proxy::augment_rail_gtfs;
+/// use njt_gtfs_rt_enhanced::augment_rail_gtfs;
 ///
 /// assert!(augment_rail_gtfs(b"x").is_ok());
 /// ```
@@ -1366,7 +1366,7 @@ struct Kind {
 /// See [`augment_rail_gtfs`].
 ///
 /// ```
-/// use njt_gtfs_proxy::augment_rail_gtfs;
+/// use njt_gtfs_rt_enhanced::augment_rail_gtfs;
 ///
 /// assert!(augment_rail_gtfs(b"x").is_ok());
 /// ```
@@ -1458,7 +1458,7 @@ fn kinds(fare: &Fare) -> Vec<Kind> {
 /// See [`augment_rail_gtfs`].
 ///
 /// ```
-/// use njt_gtfs_proxy::augment_rail_gtfs;
+/// use njt_gtfs_rt_enhanced::augment_rail_gtfs;
 ///
 /// assert!(augment_rail_gtfs(b"x").is_ok());
 /// ```
@@ -1493,7 +1493,7 @@ fn pair_id(suffix: &str, left: &str, right: &str) -> String {
 /// See [`augment_rail_gtfs`].
 ///
 /// ```
-/// use njt_gtfs_proxy::augment_rail_gtfs;
+/// use njt_gtfs_rt_enhanced::augment_rail_gtfs;
 ///
 /// assert!(augment_rail_gtfs(b"x").is_ok());
 /// ```
@@ -1536,7 +1536,7 @@ fn rider_categories() -> Result<Vec<u8>, FareError> {
 /// See [`augment_rail_gtfs`].
 ///
 /// ```
-/// use njt_gtfs_proxy::augment_rail_gtfs;
+/// use njt_gtfs_rt_enhanced::augment_rail_gtfs;
 ///
 /// assert!(augment_rail_gtfs(b"x").is_ok());
 /// ```
@@ -1585,7 +1585,7 @@ fn fare_media() -> Result<Vec<u8>, FareError> {
 /// See [`augment_rail_gtfs`].
 ///
 /// ```
-/// use njt_gtfs_proxy::augment_rail_gtfs;
+/// use njt_gtfs_rt_enhanced::augment_rail_gtfs;
 ///
 /// assert!(augment_rail_gtfs(b"x").is_ok());
 /// ```
@@ -1641,7 +1641,7 @@ fn product_file(products: &[Product]) -> Result<Vec<u8>, FareError> {
 /// See [`augment_rail_gtfs`].
 ///
 /// ```
-/// use njt_gtfs_proxy::augment_rail_gtfs;
+/// use njt_gtfs_rt_enhanced::augment_rail_gtfs;
 ///
 /// assert!(augment_rail_gtfs(b"x").is_ok());
 /// ```
@@ -1704,7 +1704,7 @@ fn leg_rules(products: &[Product]) -> Result<Vec<u8>, FareError> {
 /// See [`augment_rail_gtfs`].
 ///
 /// ```
-/// use njt_gtfs_proxy::augment_rail_gtfs;
+/// use njt_gtfs_rt_enhanced::augment_rail_gtfs;
 ///
 /// assert!(augment_rail_gtfs(b"x").is_ok());
 /// ```
@@ -1762,7 +1762,7 @@ fn fare_attributes(products: &[Product]) -> Result<Vec<u8>, FareError> {
 /// See [`augment_rail_gtfs`].
 ///
 /// ```
-/// use njt_gtfs_proxy::augment_rail_gtfs;
+/// use njt_gtfs_rt_enhanced::augment_rail_gtfs;
 ///
 /// assert!(augment_rail_gtfs(b"x").is_ok());
 /// ```
@@ -1813,7 +1813,7 @@ fn fare_rules(products: &[Product]) -> Result<Vec<u8>, FareError> {
 /// See [`augment_rail_gtfs`].
 ///
 /// ```
-/// use njt_gtfs_proxy::augment_rail_gtfs;
+/// use njt_gtfs_rt_enhanced::augment_rail_gtfs;
 ///
 /// assert!(augment_rail_gtfs(b"x").is_ok());
 /// ```
@@ -1882,7 +1882,7 @@ fn rail_route_rows(routes_txt: Option<&[u8]>) -> Result<Vec<Vec<String>>, FareEr
 /// See [`augment_rail_gtfs`].
 ///
 /// ```
-/// use njt_gtfs_proxy::augment_rail_gtfs;
+/// use njt_gtfs_rt_enhanced::augment_rail_gtfs;
 ///
 /// assert!(augment_rail_gtfs(b"x").is_ok());
 /// ```
@@ -1937,7 +1937,7 @@ pub(crate) fn read_table(
 /// See [`augment_rail_gtfs`].
 ///
 /// ```
-/// use njt_gtfs_proxy::augment_rail_gtfs;
+/// use njt_gtfs_rt_enhanced::augment_rail_gtfs;
 ///
 /// assert!(augment_rail_gtfs(b"x").is_ok());
 /// ```
@@ -1980,7 +1980,7 @@ fn append_records(mut bytes: Vec<u8>, rows: &[Vec<String>]) -> Result<Vec<u8>, F
 /// See [`augment_rail_gtfs`].
 ///
 /// ```
-/// use njt_gtfs_proxy::augment_rail_gtfs;
+/// use njt_gtfs_rt_enhanced::augment_rail_gtfs;
 ///
 /// assert!(augment_rail_gtfs(b"x").is_ok());
 /// ```
@@ -2069,7 +2069,7 @@ fn wheelchair_codes() -> &'static HashMap<String, String> {
 /// See [`augment_rail_gtfs`].
 ///
 /// ```
-/// use njt_gtfs_proxy::augment_rail_gtfs;
+/// use njt_gtfs_rt_enhanced::augment_rail_gtfs;
 ///
 /// assert!(augment_rail_gtfs(b"x").is_ok());
 /// ```
@@ -2116,7 +2116,7 @@ fn write_records(header: &[&str], rows: Vec<Vec<String>>) -> Result<Vec<u8>, Far
 /// See [`augment_rail_gtfs`].
 ///
 /// ```
-/// use njt_gtfs_proxy::augment_rail_gtfs;
+/// use njt_gtfs_rt_enhanced::augment_rail_gtfs;
 ///
 /// assert!(augment_rail_gtfs(b"x").is_ok());
 /// ```

@@ -39,8 +39,8 @@ use super::parse::TrainReading;
 ///
 /// ```
 /// use gtfs_realtime::{FeedEntity, FeedHeader, FeedMessage, VehiclePosition};
-/// use njt_gtfs_proxy::occupancy::merge_vehicle_positions;
-/// use njt_gtfs_proxy::tracks::StaticIndex;
+/// use njt_gtfs_rt_enhanced::occupancy::merge_vehicle_positions;
+/// use njt_gtfs_rt_enhanced::tracks::StaticIndex;
 /// use prost::Message;
 ///
 /// let message = FeedMessage {
@@ -113,8 +113,8 @@ pub fn merge_vehicle_positions(
 ///
 /// ```
 /// use gtfs_realtime::VehiclePosition;
-/// use njt_gtfs_proxy::occupancy::merge_vehicle_positions;
-/// use njt_gtfs_proxy::tracks::StaticIndex;
+/// use njt_gtfs_rt_enhanced::occupancy::merge_vehicle_positions;
+/// use njt_gtfs_rt_enhanced::tracks::StaticIndex;
 ///
 /// assert!(merge_vehicle_positions(b"not-a-feed", &[], &StaticIndex::default()).is_none());
 /// let _ = VehiclePosition::default();
@@ -151,7 +151,7 @@ fn upstream_occupancy(vehicle: &VehiclePosition) -> bool {
 /// # Examples
 ///
 /// ```
-/// use njt_gtfs_proxy::tracks::same_train;
+/// use njt_gtfs_rt_enhanced::tracks::same_train;
 ///
 /// assert!(same_train("03154", "3154"));
 /// ```
@@ -223,7 +223,7 @@ fn vehicle_keys(vehicle: &VehiclePosition) -> impl Iterator<Item = &str> {
 /// # Examples
 ///
 /// ```
-/// use njt_gtfs_proxy::tracks::{ScheduledTrip, StaticIndex, TripLookup};
+/// use njt_gtfs_rt_enhanced::tracks::{ScheduledTrip, StaticIndex, TripLookup};
 ///
 /// let index = StaticIndex {
 ///     trips: vec![ScheduledTrip {
@@ -266,8 +266,8 @@ fn indexed_train<'a>(vehicle: &VehiclePosition, lookup: &TripLookup<'a>) -> Opti
 /// # Examples
 ///
 /// ```
-/// use njt_gtfs_proxy::occupancy::merge_vehicle_positions;
-/// use njt_gtfs_proxy::tracks::StaticIndex;
+/// use njt_gtfs_rt_enhanced::occupancy::merge_vehicle_positions;
+/// use njt_gtfs_rt_enhanced::tracks::StaticIndex;
 ///
 /// assert!(merge_vehicle_positions(&[], &[], &StaticIndex::default()).is_none());
 /// ```

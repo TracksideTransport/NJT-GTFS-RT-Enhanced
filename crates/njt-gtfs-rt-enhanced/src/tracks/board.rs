@@ -45,7 +45,7 @@ pub struct BoardRow {
 /// # Examples
 ///
 /// ```
-/// use njt_gtfs_proxy::tracks::{parse_board, station};
+/// use njt_gtfs_rt_enhanced::tracks::{parse_board, station};
 ///
 /// let raw = br#"{
 ///   "ITEMS": [{
@@ -115,8 +115,8 @@ pub fn parse_board(bytes: &[u8], station: &Station) -> Vec<BoardRow> {
 /// # Examples
 ///
 /// ```
-/// use njt_gtfs_proxy::tracks::parse_board;
-/// use njt_gtfs_proxy::tracks::station;
+/// use njt_gtfs_rt_enhanced::tracks::parse_board;
+/// use njt_gtfs_rt_enhanced::tracks::station;
 ///
 /// assert!(parse_board(b"{}", station("NY").expect("ny")).is_empty());
 /// ```
@@ -148,7 +148,7 @@ fn text<'a>(item: &'a serde_json::Value, key: &str) -> Option<&'a str> {
 /// # Examples
 ///
 /// ```
-/// use njt_gtfs_proxy::tracks::{parse_board, station};
+/// use njt_gtfs_rt_enhanced::tracks::{parse_board, station};
 ///
 /// let raw = br#"{"ITEMS":[{"TRAIN_ID":"1","TRACK":"1","SCHED_DEP_DATE":"not-a-date"}]}"#;
 /// assert!(parse_board(raw, station("NY").expect("ny")).is_empty());

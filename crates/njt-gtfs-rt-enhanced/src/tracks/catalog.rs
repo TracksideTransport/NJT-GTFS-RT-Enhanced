@@ -10,7 +10,7 @@
 /// # Examples
 ///
 /// ```
-/// use njt_gtfs_proxy::tracks::station;
+/// use njt_gtfs_rt_enhanced::tracks::station;
 ///
 /// let ny = station("NY").expect("New York");
 /// assert_eq!(ny.stop_id, "105");
@@ -53,7 +53,7 @@ impl Station {
     /// # Examples
     ///
     /// ```
-    /// use njt_gtfs_proxy::tracks::station;
+    /// use njt_gtfs_rt_enhanced::tracks::station;
     ///
     /// let summit = station("ST").expect("Summit");
     /// assert_eq!(summit.public_track("Single"), Some("S"));
@@ -212,7 +212,7 @@ pub static STATIONS: &[Station] = &[
 /// # Examples
 ///
 /// ```
-/// use njt_gtfs_proxy::tracks::station;
+/// use njt_gtfs_rt_enhanced::tracks::station;
 ///
 /// assert!(station("ny").is_some());
 /// assert!(station("ZZ").is_none());
@@ -245,7 +245,7 @@ pub fn station(code: &str) -> Option<&'static Station> {
 /// # Examples
 ///
 /// ```
-/// use njt_gtfs_proxy::tracks::default_codes;
+/// use njt_gtfs_rt_enhanced::tracks::default_codes;
 ///
 /// assert_eq!(default_codes()[0], "NY");
 /// assert_eq!(default_codes().len(), 10);
@@ -275,7 +275,7 @@ pub fn default_codes() -> Vec<&'static str> {
 /// # Examples
 ///
 /// ```
-/// use njt_gtfs_proxy::tracks::resolve_codes;
+/// use njt_gtfs_rt_enhanced::tracks::resolve_codes;
 ///
 /// let stations = resolve_codes(["ny", "NP"]).expect("codes");
 /// assert_eq!(stations.len(), 2);
@@ -327,7 +327,7 @@ where
 /// # Examples
 ///
 /// ```
-/// use njt_gtfs_proxy::tracks::parent_stop_id;
+/// use njt_gtfs_rt_enhanced::tracks::parent_stop_id;
 ///
 /// assert_eq!(parent_stop_id("105"), "105:station");
 /// ```
@@ -357,7 +357,7 @@ pub fn parent_stop_id(stop_id: &str) -> String {
 /// # Examples
 ///
 /// ```
-/// use njt_gtfs_proxy::tracks::platform_stop_id;
+/// use njt_gtfs_rt_enhanced::tracks::platform_stop_id;
 ///
 /// assert_eq!(platform_stop_id("105", "11"), "105:track:11");
 /// ```
@@ -387,7 +387,7 @@ pub fn platform_stop_id(stop_id: &str, track: &str) -> String {
 /// # Examples
 ///
 /// ```
-/// use njt_gtfs_proxy::tracks::board_calls_per_day;
+/// use njt_gtfs_rt_enhanced::tracks::board_calls_per_day;
 ///
 /// assert_eq!(board_calls_per_day(10, 600), 1440);
 /// assert_eq!(board_calls_per_day(10, 0), 0);

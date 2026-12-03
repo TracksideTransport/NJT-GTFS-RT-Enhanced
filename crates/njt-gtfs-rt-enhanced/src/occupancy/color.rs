@@ -8,7 +8,7 @@
 //! # Examples
 //!
 //! ```
-//! use njt_gtfs_proxy::occupancy::map_train;
+//! use njt_gtfs_rt_enhanced::occupancy::map_train;
 //!
 //! let load = map_train(Some("#0B6623"), Some("3"));
 //! assert!(load.status.is_some());
@@ -75,7 +75,7 @@ pub struct TrainLoad {
 /// # Examples
 ///
 /// ```
-/// use njt_gtfs_proxy::occupancy::{map_train, TrainLoad};
+/// use njt_gtfs_rt_enhanced::occupancy::{map_train, TrainLoad};
 ///
 /// assert_eq!(
 ///     map_train(Some(" #ff0000 "), Some("130")),
@@ -131,7 +131,7 @@ pub fn map_train(color: Option<&str>, percentage: Option<&str>) -> TrainLoad {
 ///
 /// ```
 /// use gtfs_realtime::vehicle_position::OccupancyStatus;
-/// use njt_gtfs_proxy::occupancy::map_car;
+/// use njt_gtfs_rt_enhanced::occupancy::map_car;
 ///
 /// assert_eq!(
 ///     map_car(Some("#000000"), Some("0")),
@@ -176,7 +176,7 @@ pub fn map_car(color: Option<&str>, percentage: Option<&str>) -> (i32, i32) {
 /// # Examples
 ///
 /// ```
-/// use njt_gtfs_proxy::occupancy::map_train;
+/// use njt_gtfs_rt_enhanced::occupancy::map_train;
 ///
 /// assert_eq!(map_train(Some("#0B6623"), Some(" 6 ")).percentage, Some(6));
 /// assert_eq!(map_train(Some("#0B6623"), Some("-1")).percentage, None);
@@ -211,7 +211,7 @@ fn parse_percentage(raw: Option<&str>) -> Option<u32> {
 ///
 /// ```
 /// use gtfs_realtime::vehicle_position::OccupancyStatus;
-/// use njt_gtfs_proxy::occupancy::map_train;
+/// use njt_gtfs_rt_enhanced::occupancy::map_train;
 ///
 /// let load = map_train(Some(" #0b6623"), Some("1"));
 /// assert_eq!(load.status, Some(OccupancyStatus::Empty as i32));
@@ -247,7 +247,7 @@ fn normalize_color(raw: Option<&str>) -> Option<String> {
 ///
 /// ```
 /// use gtfs_realtime::vehicle_position::OccupancyStatus;
-/// use njt_gtfs_proxy::occupancy::map_train;
+/// use njt_gtfs_rt_enhanced::occupancy::map_train;
 ///
 /// assert_eq!(
 ///     map_train(Some("#FF0000"), None).status,

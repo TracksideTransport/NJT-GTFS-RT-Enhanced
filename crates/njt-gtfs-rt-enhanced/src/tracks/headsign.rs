@@ -26,7 +26,7 @@
 /// # Examples
 ///
 /// ```
-/// use njt_gtfs_proxy::tracks::track_from_headsign;
+/// use njt_gtfs_rt_enhanced::tracks::track_from_headsign;
 ///
 /// assert_eq!(track_from_headsign("Track:11"), Some("11"));
 /// assert_eq!(track_from_headsign("Track:Single"), Some("Single"));

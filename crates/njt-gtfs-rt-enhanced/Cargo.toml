@@ -1,6 +1,6 @@
 [package]
-name = "njt-gtfs-proxy"
-description = "Local GET proxy that serves NJ Transit GTFS feeds without exposing token auth"
+name = "njt-gtfs-rt-enhanced"
+description = "NJ Transit GTFS and GTFS-Realtime feeds with token auth, tracks, fares, occupancy and consist"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

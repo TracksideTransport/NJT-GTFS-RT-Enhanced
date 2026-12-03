@@ -27,7 +27,7 @@
 //! # Examples
 //!
 //! ```
-//! use njt_gtfs_proxy::occupancy::{parse_capacity, OCCUPANCY_HEADER, OCCUPANCY_PASSTHROUGH};
+//! use njt_gtfs_rt_enhanced::occupancy::{parse_capacity, OCCUPANCY_HEADER, OCCUPANCY_PASSTHROUGH};
 //!
 //! assert_eq!(OCCUPANCY_HEADER, "x-njt-occupancy");
 //! assert_eq!(OCCUPANCY_PASSTHROUGH, "passthrough");
@@ -90,7 +90,7 @@ pub(crate) enum BoardPoller {
 /// # Examples
 ///
 /// ```
-/// use njt_gtfs_proxy::occupancy::OCCUPANCY_ADDED;
+/// use njt_gtfs_rt_enhanced::occupancy::OCCUPANCY_ADDED;
 ///
 /// assert_eq!(OCCUPANCY_ADDED, "added");
 /// ```

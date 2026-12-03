@@ -6,7 +6,7 @@
 ├── .kiro/steering/             # product, tech, structure
 ├── .kiro/specs/car-crowding/   # requirements, design, tasks for issue #11
 ├── crates/njt-client/          # token manager, rail/bus/TrainData client
-├── crates/njt-gtfs-proxy/      # axum server, fares, tracks, crowding
+├── crates/njt-gtfs-rt-enhanced/      # axum server, fares, tracks, crowding
 │   ├── fixtures/               # synthetic JSON only
 │   └── src/
 │       ├── cache.rs            # response TTL in front of NJ Transit
@@ -26,11 +26,11 @@
 
 `njt-client` is the reusable client. A second binary can depend on it without the HTTP server. Station boards are `Client::fetch_station_board` on `ApiKind::TrainData`. Crowding does not add a method that mints tokens.
 
-`njt-gtfs-proxy` is the GET server. Rail routes exist only when both rail username and password are set. Bus is the same with the bus variables.
+`njt-gtfs-rt-enhanced` is the GET server. Rail routes exist only when both rail username and password are set. Bus is the same with the bus variables.
 
 ## Crowding module
 
-`crates/njt-gtfs-proxy/src/occupancy/` owns issue #11:
+`crates/njt-gtfs-rt-enhanced/src/occupancy/` owns issue #11:
 
 - colour and percentage to `OccupancyStatus`
 - `CAPACITY` JSON to one reading per train

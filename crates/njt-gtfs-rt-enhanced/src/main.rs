@@ -1,4 +1,4 @@
-//! Process entry point for the `njt-gtfs-proxy` binary.
+//! Process entry point for the `njt-gtfs-rt-enhanced` binary.
 //!
 //! Configuration is read from the environment. Failures are printed to stderr
 //! without credentials or tokens, and the process exits with status 1.
@@ -15,7 +15,7 @@
 /// # Arguments
 ///
 /// This function takes no arguments. Settings come from the environment
-/// documented on [`njt_gtfs_proxy::Config`].
+/// documented on [`njt_gtfs_rt_enhanced::Config`].
 ///
 /// # Returns
 ///
@@ -34,14 +34,14 @@
 /// # Examples
 ///
 /// ```no_run
-/// # async fn demo() -> Result<(), njt_gtfs_proxy::ConfigError> {
-/// njt_gtfs_proxy::run_from_env().await
+/// # async fn demo() -> Result<(), njt_gtfs_rt_enhanced::ConfigError> {
+/// njt_gtfs_rt_enhanced::run_from_env().await
 /// # }
 /// ```
 #[tokio::main]
 async fn main() {
-    if let Err(err) = njt_gtfs_proxy::run_from_env().await {
-        eprintln!("njt-gtfs-proxy: {err}");
+    if let Err(err) = njt_gtfs_rt_enhanced::run_from_env().await {
+        eprintln!("njt-gtfs-rt-enhanced: {err}");
         std::process::exit(1);
     }
 }

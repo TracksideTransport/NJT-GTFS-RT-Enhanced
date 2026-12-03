@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/njt-client", "crates/njt-gtfs-proxy"]
+members = ["crates/njt-client", "crates/njt-gtfs-rt-enhanced"]
 
 [workspace.package]
 version = "0.1.0"
@@ -8,4 +8,4 @@ edition = "2021"
 license = "MIT"
 rust-version = "1.85"
 authors = ["Soham Patwardhan"]
-repository = "https://github.com/TracksideTransport/njt-gtfs-proxy"
+repository = "https://github.com/TracksideTransport/NJT-GTFS-RT-Enhanced"
