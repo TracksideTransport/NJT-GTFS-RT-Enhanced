@@ -18,7 +18,7 @@ A rider display for Pascack Valley train 1632 (3 Dec 2026) showed 1 of 3 person 
 
 ## Observed ranges
 
-Car-level `CUR_PERCENTAGE` versus `CUR_CAPACITY_COLOR`, from official TrainData JSON already saved on the box. Synthetic files are excluded. No two colours share a percentage in that set.
+Car-level `CUR_PERCENTAGE` versus `CUR_CAPACITY_COLOR`, from official TrainData responses read locally. Those responses are not committed, and synthetic files are excluded. No two colours share a percentage in that set.
 
 | Colour | Icon fill | Observed percentage | Tightest evidence |
 | --- | --- | --- | --- |
@@ -26,7 +26,7 @@ Car-level `CUR_PERCENTAGE` versus `CUR_CAPACITY_COLOR`, from official TrainData 
 | Yellow `#FFD300` | 2 of 3 (seen on the 1632 display) | 34–63 | 34% already yellow: train 1122, car 6543, 3 Dec 2026 5:00:39 PM. 63% still yellow: train 1625, car 6514, 3 Dec 2026 4:52:53 PM. |
 | Red `#FF0000` | 3 of 3 (inferred; not on the 1632 display) | car 71; train-level 67 | Train 1625, car 6770, 71% red. Train 1625 itself 67% red. First live red. |
 
-No official sample sits at 33%, or from 64% to 66%.
+No official sample sits at 33%, or from 64% to 66%. Those exact boundaries are **unproven**.
 
 **Inferred, not published:** the colour, and so the 3-icon graphic, follows thirds of 100.
 

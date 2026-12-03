@@ -107,6 +107,9 @@ fn green_32_is_many_seats_yellow_34_and_63_are_few_seats_red_67_and_71_are_stand
     assert_eq!(car_yellow.occupancy_percentage, Some(63));
 }
 
+/// The display shows green / yellow / green / yellow left to right. The fixture lists the
+/// cab car 7637 as position 1, which is the unconfirmed direction-of-travel order from #25.
+/// This test locks the colour mapping and the -1 percentage, not the car order.
 #[test]
 fn synthetic_1632_colours_without_percentages_use_minus_one() {
     let vehicle = merged("1632");
