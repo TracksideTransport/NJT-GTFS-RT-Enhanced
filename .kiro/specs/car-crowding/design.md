@@ -177,4 +177,4 @@ For the per-car shape: no train-level status or percentage (no known key, and av
 
 ### Unverified assumptions, status 3 Dec 2026
 
-Cut-offs 5 and 130: unknown. `CAR_POSITION` 1 is the front: unknown. Yellow and red on the network: unknown (only green seen on 1 Dec 2026). Join to `vehicle-positions.pb`: unknown, no live feed checked. Percentage scale: unknown. Real `CAPACITY` shape: unknown.
+Cut-offs 5 and 130: unknown. `CAR_POSITION` 1 is the front: partly supported (on train 3852, 3 Dec 2026, positions 1 to 3 are the `Front` group on NJ Transit's DepartureVision page, then `Middle`, then `Back`; order within a group unconfirmed). Yellow on the network: seen (3 Dec 2026); red: not yet seen. Join to `vehicle-positions.pb`: partly checked (Trackside joins by train number; this proxy's own join is not checked against its feed). Percentage scale: unknown. Real `CAPACITY` shape: the sectioned shape is seen on live data, the one-entry-per-car shape is not.
