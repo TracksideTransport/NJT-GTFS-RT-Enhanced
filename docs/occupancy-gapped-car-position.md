@@ -19,14 +19,14 @@ These patterns were on official TrainData `getTrainSchedule19Rec` boards read at
 | 1122 | four cars, duplicate position 3 | 1, 2, 3, 3 | None. Train-level `MANY_SEATS_AVAILABLE` 26 is kept. |
 | 66 | three green cars | 1, 2, 3 | Three carriages, sequences 1, 2, 3. |
 
-## Decision for the owner
+## Decision
 
-Three options:
+Three options were considered:
 
 1. **Keep the drop. Do not renumber.** Official position numbers stay the sequence numbers when they are 1..N. Otherwise omit the list.
 2. **Renumber the reported cars to 1..N** in `CAR_POSITION` order. Consumers would keep the list, but if position 1 is missing, the new sequence 1 is not the official leading car.
 3. **Insert placeholder carriages** with no data for missing numbers, so reported cars keep their official positions and the list is contiguous. That invents carriages NJT did not send, and it does not repair a duplicate (1122).
 
-**Proposed choice: option 1.** It is the one that does not tell a consumer that a later car is the first carriage in the direction of travel, and it does not invent cars. Emitting the gapped numbers themselves would be discarded by consumers. This pull request does not change the parser. Please confirm or pick another option on #26.
+**Chosen: option 1** (owner decision, 3 Dec 2026). It is the one that does not tell a consumer that a later car is the first carriage in the direction of travel, and it does not invent cars. Emitting the gapped numbers themselves would be discarded by consumers. The parser already behaves this way, so no code change is needed. Do not add renumbering or placeholder carriages without revisiting this decision.
 
 Fixture: [`docs/fixtures/synthetic-gapped-and-duplicate-positions.json`](fixtures/synthetic-gapped-and-duplicate-positions.json).
