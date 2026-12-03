@@ -16,7 +16,7 @@ cleanup() { docker rm -f "$name" >/dev/null 2>&1 || true; }
 trap cleanup EXIT
 
 docker run -d --name "$name" "${platform_args[@]}" \
-  -e NJT_TOKEN_CACHE=/var/lib/njt-gtfs-proxy/tokens.json \
+  -e NJT_TOKEN_CACHE=/var/lib/njt-gtfs-rt-enhanced/tokens.json \
   -p 127.0.0.1::8080 "$image" >/dev/null
 
 port="$(docker port "$name" 8080/tcp | head -n1 | sed 's/.*://')"

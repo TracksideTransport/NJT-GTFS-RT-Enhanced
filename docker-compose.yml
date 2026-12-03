@@ -20,13 +20,13 @@ services:
     environment:
       NJT_RAIL_USERNAME: ${NJT_RAIL_USERNAME:-}
       NJT_RAIL_PASSWORD: ${NJT_RAIL_PASSWORD:-}
-      NJT_TOKEN_CACHE: /var/lib/njt-gtfs-proxy/tokens.json
+      NJT_TOKEN_CACHE: /var/lib/njt-gtfs-rt-enhanced/tokens.json
       # Set NJT_PROXY_ACCESS_KEY if the port is published beyond 127.0.0.1; clients then send x-njt-proxy-key.
       NJT_PROXY_ACCESS_KEY: ${NJT_PROXY_ACCESS_KEY:-}
     ports:
       - "127.0.0.1:${NJT_HOST_PORT:-8080}:8080"
     volumes:
-      - njt-token-cache:/var/lib/njt-gtfs-proxy
+      - njt-token-cache:/var/lib/njt-gtfs-rt-enhanced
     cap_drop: [ALL]
     security_opt:
       - no-new-privileges:true

@@ -268,6 +268,17 @@ docker run --rm -p 127.0.0.1:8080:8080 \
 
 Inside the container the server listens on `0.0.0.0:8080` so a published port works. The `-p 127.0.0.1:8080:8080` form keeps it on the host loopback. Set the access key before you publish the port on any other interface. The volume keeps the token file across restarts so a redeploy does not spend a rail `getToken` call. The image was previously tagged `njt-gtfs-proxy`, and example token paths were `$HOME/.config/njt-gtfs-proxy/tokens.json` and `/var/lib/njt-gtfs-proxy`. Point `NJT_TOKEN_CACHE` at your existing file if you already have one.
 
+### Published image
+
+Once a release is published (see [RELEASING.md](RELEASING.md)), the multi-arch image is on GHCR, as for Amtrak-GTFS-RT:
+
+```bash
+docker pull ghcr.io/tracksidetransport/njt-gtfs-rt-enhanced:latest
+docker compose pull && docker compose up -d   # uses docker-compose.yml from this repo or the release
+```
+
+Tags are `X.Y.Z`, `X.Y` and `latest` for each `vX.Y.Z` release. Pull requests build and smoke-test both platforms in the `Image` workflow without pushing. No image has been published yet; publish only with the owner's go-ahead.
+
 ## gtfs-mcp
 
 [gtfs-mcp](https://github.com/TracksideTransport/gtfs-mcp) [0.3.0](https://www.npmjs.com/package/gtfs-mcp) only performs plain GETs. Point it at this proxy. It reads `GTFS_MCP_STATIC`, `GTFS_MCP_TRIP_UPDATES`, `GTFS_MCP_VEHICLE_POSITIONS`, `GTFS_MCP_ALERTS`, and `GTFS_MCP_HTTP_HEADERS`. There is no `GTFS_RT_MCP_*` alias. Header values are sent on fetch and are not logged. One process registers one feed at startup, so rail and bus are two servers.
