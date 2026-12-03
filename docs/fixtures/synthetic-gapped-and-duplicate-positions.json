@@ -1,0 +1,210 @@
+{
+  "_note": "SYNTHETIC. Not an NJ Transit capture and not a raw TrainData response. Reproduces official position patterns observed on 3 Dec 2026 boards: 1625 cars at positions 2 and 3; 1165 cars at positions 2 through 6; 1122 duplicate position 3; 66 contiguous positions 1 through 3.",
+  "ITEMS": [
+    {
+      "TRAIN_ID": "1625",
+      "CAPACITY": [
+        {
+          "VEHICLE_NO": "1625",
+          "CREATED_TIME": "03-Dec-2026 05:00:00 PM",
+          "CUR_CAPACITY_COLOR": "#FF0000",
+          "CUR_PERCENTAGE": "67",
+          "SECTIONS": [
+            {
+              "SECTION_POSITION": "Front",
+              "CARS": [
+                {
+                  "CAR_NO": "6514",
+                  "CAR_POSITION": "2",
+                  "CAR_REST": false,
+                  "CUR_CAPACITY_COLOR": "#FFD300",
+                  "CUR_PERCENTAGE": "63"
+                }
+              ]
+            },
+            {
+              "SECTION_POSITION": "Middle",
+              "CARS": [
+                {
+                  "CAR_NO": "6770",
+                  "CAR_POSITION": "3",
+                  "CAR_REST": false,
+                  "CUR_CAPACITY_COLOR": "#FF0000",
+                  "CUR_PERCENTAGE": "71"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "TRAIN_ID": "1165",
+      "CAPACITY": [
+        {
+          "VEHICLE_NO": "1165",
+          "CREATED_TIME": "03-Dec-2026 05:00:00 PM",
+          "CUR_CAPACITY_COLOR": "#0B6623",
+          "CUR_PERCENTAGE": "5",
+          "SECTIONS": [
+            {
+              "SECTION_POSITION": "Front",
+              "CARS": [
+                {
+                  "CAR_NO": "6751",
+                  "CAR_POSITION": "2",
+                  "CAR_REST": false,
+                  "CUR_CAPACITY_COLOR": "#0B6623",
+                  "CUR_PERCENTAGE": "0"
+                },
+                {
+                  "CAR_NO": "6581",
+                  "CAR_POSITION": "3",
+                  "CAR_REST": false,
+                  "CUR_CAPACITY_COLOR": "#0B6623",
+                  "CUR_PERCENTAGE": "20"
+                }
+              ]
+            },
+            {
+              "SECTION_POSITION": "Middle",
+              "CARS": [
+                {
+                  "CAR_NO": "6797",
+                  "CAR_POSITION": "4",
+                  "CAR_REST": false,
+                  "CUR_CAPACITY_COLOR": "#0B6623",
+                  "CUR_PERCENTAGE": "0"
+                },
+                {
+                  "CAR_NO": "6763",
+                  "CAR_POSITION": "5",
+                  "CAR_REST": false,
+                  "CUR_CAPACITY_COLOR": "#0B6623",
+                  "CUR_PERCENTAGE": "0"
+                }
+              ]
+            },
+            {
+              "SECTION_POSITION": "Back",
+              "CARS": [
+                {
+                  "CAR_NO": "6706",
+                  "CAR_POSITION": "6",
+                  "CAR_REST": false,
+                  "CUR_CAPACITY_COLOR": "#0B6623",
+                  "CUR_PERCENTAGE": "0"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "TRAIN_ID": "1122",
+      "CAPACITY": [
+        {
+          "VEHICLE_NO": "1122",
+          "CREATED_TIME": "03-Dec-2026 05:00:00 PM",
+          "CUR_CAPACITY_COLOR": "#0B6623",
+          "CUR_PERCENTAGE": "26",
+          "SECTIONS": [
+            {
+              "SECTION_POSITION": "Front",
+              "CARS": [
+                {
+                  "CAR_NO": "6080",
+                  "CAR_POSITION": "1",
+                  "CAR_REST": false,
+                  "CUR_CAPACITY_COLOR": "#0B6623",
+                  "CUR_PERCENTAGE": "17"
+                },
+                {
+                  "CAR_NO": "6510",
+                  "CAR_POSITION": "2",
+                  "CAR_REST": false,
+                  "CUR_CAPACITY_COLOR": "#FFD300",
+                  "CUR_PERCENTAGE": "43"
+                }
+              ]
+            },
+            {
+              "SECTION_POSITION": "Middle",
+              "CARS": [
+                {
+                  "CAR_NO": "6594",
+                  "CAR_POSITION": "3",
+                  "CAR_REST": false,
+                  "CUR_CAPACITY_COLOR": "#0B6623",
+                  "CUR_PERCENTAGE": "17"
+                }
+              ]
+            },
+            {
+              "SECTION_POSITION": "Back",
+              "CARS": [
+                {
+                  "CAR_NO": "6543",
+                  "CAR_POSITION": "3",
+                  "CAR_REST": false,
+                  "CUR_CAPACITY_COLOR": "#FFD300",
+                  "CUR_PERCENTAGE": "34"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "TRAIN_ID": "66",
+      "CAPACITY": [
+        {
+          "VEHICLE_NO": "0066",
+          "CREATED_TIME": "03-Dec-2026 05:00:00 PM",
+          "CUR_CAPACITY_COLOR": "#0B6623",
+          "CUR_PERCENTAGE": "12",
+          "SECTIONS": [
+            {
+              "SECTION_POSITION": "Front",
+              "CARS": [
+                {
+                  "CAR_NO": "6015",
+                  "CAR_POSITION": "1",
+                  "CAR_REST": false,
+                  "CUR_CAPACITY_COLOR": "#0B6623",
+                  "CUR_PERCENTAGE": "4"
+                }
+              ]
+            },
+            {
+              "SECTION_POSITION": "Middle",
+              "CARS": [
+                {
+                  "CAR_NO": "6572",
+                  "CAR_POSITION": "2",
+                  "CAR_REST": false,
+                  "CUR_CAPACITY_COLOR": "#0B6623",
+                  "CUR_PERCENTAGE": "6"
+                }
+              ]
+            },
+            {
+              "SECTION_POSITION": "Back",
+              "CARS": [
+                {
+                  "CAR_NO": "6753",
+                  "CAR_POSITION": "3",
+                  "CAR_REST": false,
+                  "CUR_CAPACITY_COLOR": "#0B6623",
+                  "CUR_PERCENTAGE": "29"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
