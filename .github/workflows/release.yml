@@ -1,0 +1,249 @@
+# Publishes the multi-arch image ghcr.io/tracksidetransport/njt-gtfs-rt-enhanced when a vX.Y.Z
+# tag is pushed, following Amtrak-GTFS-RT's release shape:
+#
+#   1. context:   the tag is a strict vX.Y.Z; a manual recovery must run from main.
+#   2. build:     linux/amd64 and linux/arm64 each build on a native runner and are pushed to
+#                 GHCR by digest only (no tag), then pulled back and smoke-tested.
+#   3. publish:   the two digests are joined into one manifest list tagged X.Y.Z, X.Y and latest,
+#                 and a GitHub Release is created with image-release.txt (tags and digests).
+#
+# Pushing the tag is the publish. Agents never push a tag or run this workflow without Soham's
+# explicit approval for that tag (AGENTS.md). See RELEASING.md.
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing vX.Y.Z tag to publish or re-verify (run from main)
+        required: true
+        type: string
+
+concurrency:
+  group: release-${{ github.event.inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  IMAGE: ghcr.io/tracksidetransport/njt-gtfs-rt-enhanced
+
+jobs:
+  context:
+    name: Resolve release tag
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      tag: ${{ steps.select.outputs.tag }}
+      version: ${{ steps.select.outputs.version }}
+      minor: ${{ steps.select.outputs.minor }}
+      revision: ${{ steps.select.outputs.revision }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Select and verify the tag
+        id: select
+        env:
+          EVENT: ${{ github.event_name }}
+          REF: ${{ github.ref }}
+          INPUT_TAG: ${{ github.event.inputs.tag }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ "$EVENT" = "workflow_dispatch" ]; then
+            if [ "$REF" != "refs/heads/main" ]; then
+              echo "Manual runs must use the main branch, not $REF." >&2
+              exit 1
+            fi
+            tag="$INPUT_TAG"
+          else
+            tag="${GITHUB_REF_NAME}"
+          fi
+          if ! [[ "$tag" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
+            echo "Tag '$tag' is not of the form vX.Y.Z." >&2
+            exit 1
+          fi
+          git fetch --tags --force origin >/dev/null 2>&1 || true
+          revision="$(git rev-parse --verify "refs/tags/${tag}^{commit}")"
+          if [ "$EVENT" = "push" ] && [ "$revision" != "$GITHUB_SHA" ]; then
+            echo "Tag $tag points at $revision, not the triggering commit $GITHUB_SHA." >&2
+            exit 1
+          fi
+          version="${tag#v}"
+          minor="${version%.*}"
+          {
+            printf 'tag=%s\n' "$tag"
+            printf 'version=%s\n' "$version"
+            printf 'minor=%s\n' "$minor"
+            printf 'revision=%s\n' "$revision"
+          } >>"$GITHUB_OUTPUT"
+          printf 'Releasing %s from %s.\n' "$tag" "$revision"
+
+  build:
+    name: Build and smoke-test ${{ matrix.platform }}
+    needs: context
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 90
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: linux/amd64
+            slug: linux-amd64
+            runner: ubuntu-24.04
+          - platform: linux/arm64
+            slug: linux-arm64
+            runner: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.context.outputs.revision }}
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      # By digest only, so no tag (and no pullable release) exists until the publish job joins
+      # both platforms. BuildKit attestations are off so the result is a plain platform manifest.
+      - name: Build and push this platform by digest
+        id: build
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          platforms: ${{ matrix.platform }}
+          outputs: type=image,name=${{ env.IMAGE }},push-by-digest=true,name-canonical=true,push=true
+          build-args: |
+            OCI_VERSION=${{ needs.context.outputs.version }}
+            OCI_REVISION=${{ needs.context.outputs.revision }}
+          provenance: false
+          sbom: false
+
+      - name: Pull the exact digest and smoke-test it
+        env:
+          DIGEST: ${{ steps.build.outputs.digest }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]]
+          docker pull "$IMAGE@$DIGEST"
+          docker tag "$IMAGE@$DIGEST" njt-gtfs-rt-enhanced:release
+          scripts/smoke-image.sh njt-gtfs-rt-enhanced:release ${{ matrix.platform }}
+          mkdir -p digests
+          printf '%s\n' "$DIGEST" >"digests/${{ matrix.slug }}"
+
+      - name: Upload this platform's digest
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-digest-${{ matrix.slug }}
+          path: digests/${{ matrix.slug }}
+          if-no-files-found: error
+          retention-days: 30
+
+  publish:
+    name: Publish multi-arch manifest and GitHub Release
+    needs: [context, build]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      packages: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-digest-linux-amd64
+          path: digests
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-digest-linux-arm64
+          path: digests
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      # Tags: X.Y.Z (immutable in practice), X.Y and latest (move with each release), as Amtrak.
+      # A re-run for a version that is already published must resolve to the same digests.
+      - name: Join both platforms into the tagged manifest list
+        id: manifest
+        env:
+          VERSION: ${{ needs.context.outputs.version }}
+          MINOR: ${{ needs.context.outputs.minor }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          amd64="$(cat digests/linux-amd64)"
+          arm64="$(cat digests/linux-arm64)"
+          [[ "$amd64" =~ ^sha256:[0-9a-f]{64}$ && "$arm64" =~ ^sha256:[0-9a-f]{64}$ ]]
+          test "$amd64" != "$arm64"
+          if existing="$(docker buildx imagetools inspect "$IMAGE:$VERSION" --raw 2>/dev/null)"; then
+            have="$(printf '%s' "$existing" | jq -r '.manifests[] | select(.platform.os == "linux") | .digest' | sort | paste -sd' ')"
+            want="$(printf '%s\n%s\n' "$amd64" "$arm64" | sort | paste -sd' ')"
+            if [ "$have" != "$want" ]; then
+              echo "$IMAGE:$VERSION already exists with different platform digests; refusing to move it." >&2
+              exit 1
+            fi
+            echo "$IMAGE:$VERSION already matches this build."
+          else
+            docker buildx imagetools create \
+              --tag "$IMAGE:$VERSION" \
+              --tag "$IMAGE:$MINOR" \
+              --tag "$IMAGE:latest" \
+              "$IMAGE@$amd64" \
+              "$IMAGE@$arm64"
+          fi
+          manifest="$(docker buildx imagetools inspect "$IMAGE:$VERSION" --format '{{.Manifest.Digest}}')"
+          [[ "$manifest" =~ ^sha256:[0-9a-f]{64}$ ]]
+          docker buildx imagetools inspect "$IMAGE:$VERSION" --raw \
+            | jq -e '[.manifests[] | .platform.os + "/" + .platform.architecture] | sort == ["linux/amd64", "linux/arm64"]' >/dev/null
+          {
+            printf 'Image: %s\n' "$IMAGE"
+            printf 'Tag: %s\n' "${{ needs.context.outputs.tag }}"
+            printf 'Release revision: %s\n' "${{ needs.context.outputs.revision }}"
+            printf 'Version tag: %s:%s\n' "$IMAGE" "$VERSION"
+            printf 'Minor tag: %s:%s\n' "$IMAGE" "$MINOR"
+            printf 'Convenience tag: %s:latest\n' "$IMAGE"
+            printf 'Manifest digest: %s\n' "$manifest"
+            printf 'linux/amd64 digest: %s\n' "$amd64"
+            printf 'linux/arm64 digest: %s\n' "$arm64"
+            printf '\nPull by immutable digest:\n'
+            printf 'docker pull %s@%s\n' "$IMAGE" "$manifest"
+            printf '\nPull by version:\n'
+            printf 'docker pull %s:%s\n' "$IMAGE" "$VERSION"
+          } | tee image-release.txt
+          printf 'digest=%s\n' "$manifest" >>"$GITHUB_OUTPUT"
+
+      - name: Create the GitHub Release if missing
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ needs.context.outputs.tag }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release $TAG already exists."
+            exit 0
+          fi
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --verify-tag \
+            --title "$TAG" --generate-notes image-release.txt

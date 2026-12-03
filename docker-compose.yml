@@ -1,0 +1,37 @@
+# Runs the NJT GTFS-RT Enhanced image published to GHCR (linux/amd64 and linux/arm64).
+#
+#   docker compose pull && docker compose up -d
+#   curl -s http://127.0.0.1:8080/healthz
+#
+# No checkout is needed: each GitHub Release attaches this file. Until the first image is
+# published, build it here instead: `docker compose up -d --build`.
+#
+# The NJ Transit rail login comes from the environment or a git-ignored .env next to this file
+# (NJT_RAIL_USERNAME / NJT_RAIL_PASSWORD). Never commit it. The token cache volume keeps the
+# token across restarts, so a redeploy does not spend another rail getToken call (10 a day).
+name: njt-gtfs-rt-enhanced
+
+services:
+  njt-gtfs-rt-enhanced:
+    image: ghcr.io/tracksidetransport/njt-gtfs-rt-enhanced:${NJT_IMAGE_TAG:-latest}
+    build:
+      context: .
+    restart: unless-stopped
+    environment:
+      NJT_RAIL_USERNAME: ${NJT_RAIL_USERNAME:-}
+      NJT_RAIL_PASSWORD: ${NJT_RAIL_PASSWORD:-}
+      NJT_TOKEN_CACHE: /var/lib/njt-gtfs-proxy/tokens.json
+      # Set NJT_PROXY_ACCESS_KEY if the port is published beyond 127.0.0.1; clients then send x-njt-proxy-key.
+      NJT_PROXY_ACCESS_KEY: ${NJT_PROXY_ACCESS_KEY:-}
+    ports:
+      - "127.0.0.1:${NJT_HOST_PORT:-8080}:8080"
+    volumes:
+      - njt-token-cache:/var/lib/njt-gtfs-proxy
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 512m
+    pids_limit: 256
+
+volumes:
+  njt-token-cache:
