@@ -1,8 +1,8 @@
 # Occupancy live-validation plan (issue #15)
 
-Draft plan only. Do not start this run, deploy the proxy beyond localhost, or spend NJ Transit tokens until the owner approves it. Transit work is on hold until the third week of December 2026.
+Draft plan only. Do not start this run, deploy the proxy beyond localhost, or spend NJ Transit tokens until the owner approves the validation week. Transit work is on hold until the third week of December 2026 for that run.
 
-This note does not change `NJT_OCCUPANCY`. The default stays `off`.
+**Update (3 Dec 2026):** the owner asked to ship occupancy and consist in the GTFS now, ahead of this 7-day validation. PR #20 turns `NJT_OCCUPANCY` on by default (`off` still disables it) and fills empty `vehicle.id` / `vehicle.label` with `VEHICLE_NO`. This draft stays unmerged. The checks below remain open on issue #15; they are how we verify the feature after it ships, not a gate on the default itself.
 
 ## Purpose
 
@@ -108,9 +108,7 @@ NJ Transit does not publish these cuts, so the run cannot "confirm official docu
 
 ## Default recommendation (for the owner to approve)
 
-Keep `NJT_OCCUPANCY=off` until this localhost week has been run and the notes above are written up. Quota is not the reason to leave it off: 1,920 board calls and one TrainData token per Eastern day sit comfortably inside the documented 40,000 and 10 limits. The reason is that the 5% / 130% cuts, within-section order, the no-cars case, and this proxy's own join are still unverified.
-
-After a clean week, default-on would be reasonable: the source is the official TrainData board already used for tracks, the live shape is the one the parser was built for, and the call volume is modest. Do not flip the default without an explicit owner approval.
+Superseded for the default itself: the owner asked to ship occupancy in the GTFS now, and PR #20 changes the default to on. `NJT_OCCUPANCY=off` remains the opt-out. Quota was never the blocker (1,920 board calls and one TrainData token per Eastern day vs 40,000 and 10). The 5% / 130% cuts, within-section order, the no-cars case, and this proxy's own join are still unverified and should be recorded after the localhost week, without changing the default again unless the results say it should go back to off.
 
 ## Out of scope
 
@@ -122,5 +120,5 @@ After a clean week, default-on would be reasonable: the source is the official T
 ## Owner decisions
 
 1. Approve a seven-day localhost run on the box, no earlier than the third week of December 2026?
-2. After the results note exists, keep the default `off` or switch it to `on`?
+2. After the results note exists, keep the new default `on`, or revert to `off`?
 3. Optional: allow one manual, non-automated look at NJ Transit's DepartureVision page as reference evidence for within-section order?
