@@ -53,7 +53,7 @@ Station-board polling (`getTrainSchedule19Rec` on `/api/TrainData`) is a fallbac
 
 ### Crowding in `/rail/vehicle-positions.pb`
 
-Station boards include a `CAPACITY` block for trains that are already moving. The proxy can copy that onto the rail vehicle-position feed as `occupancy_status`, `occupancy_percentage`, and `multi_carriage_details`. It is off unless `NJT_OCCUPANCY=on`. A process that only sets rail credentials does not poll for it.
+Station boards include a `CAPACITY` block for trains that are already moving. The proxy copies that onto the rail vehicle-position feed as `occupancy_status`, `occupancy_percentage`, and `multi_carriage_details`, and fills empty `vehicle.id` and `vehicle.label` with the official train number (`VEHICLE_NO`). It is on by default when rail credentials are set. Set `NJT_OCCUPANCY=off` (or `false` or `0`) to turn it off.
 
 The call is TrainData `getTrainSchedule19Rec`, the same call track boards use. The poller reuses that API's token cache. It does not add a `getToken` path and it does not call `isValidToken`. Boards are fetched on a timer and kept in memory, one body per station. A client GET does not start a poll.
 
@@ -65,7 +65,9 @@ Colours are trimmed and upper-cased. `#0B6623` is green, `#FFD300` is yellow, an
 
 The percentage is copied as an integer and is not rescaled. It looks seat-based (a car's passenger count is about the percentage times 133). GTFS-Realtime treats 100 as every seat and every standing space, so the number can understate that scale.
 
-Each car becomes one carriage when `CAR_POSITION` is exactly 1, 2, …, N with no gaps. `id` and `label` are `CAR_NO`. `carriage_sequence` is `CAR_POSITION`. The assumption, which NJ Transit does not publish, is that position 1 is the front car in the direction of travel. A gap drops the whole carriage list. The train-level status is still set. A vehicle that already has an occupancy field is left as the upstream feed sent it. A reading whose `CREATED_TIME` (America/New_York) is older than `NJT_OCCUPANCY_MAX_AGE_SECS` (default 1200) is dropped. A failed poll keeps the previous snapshot until those timestamps age out.
+Each car becomes one carriage when `CAR_POSITION` is exactly 1, 2, …, N with no gaps. `id` and `label` are `CAR_NO`. `carriage_sequence` is `CAR_POSITION`. The length of `multi_carriage_details` is the car count. The assumption, which NJ Transit does not publish, is that position 1 is the front car in the direction of travel. A gap drops the whole carriage list, because GTFS-Realtime consumers must discard a non-contiguous sequence; positions are not renumbered. The train-level status is still set, and empty `vehicle.id` / `vehicle.label` are still filled with `VEHICLE_NO`. A vehicle that already has an occupancy field is left as the upstream feed sent it, including its descriptor. A reading whose `CREATED_TIME` (America/New_York) is older than `NJT_OCCUPANCY_MAX_AGE_SECS` (default 1200) is dropped. A failed poll keeps the previous snapshot until those timestamps age out.
+
+TrainData also exposes `SECTION_POSITION` (`Front`, `Middle`, `Back`), `CAR_REST`, and `VEHICLE_TYPE` (seen as `1` in samples). GTFS-Realtime has no slot for those, so they are not written and no private extension is used. `CUR_PASSENGER_COUNT` is still not mapped (issue #15). Latitude and longitude on the `CAPACITY` object are not copied onto the vehicle; position stays what the upstream vehicle-position feed sent.
 
 #### Two reported `CAPACITY` shapes
 
@@ -221,7 +223,7 @@ The process reads environment variables only.
 | `NJT_TRACK_BOARDS` | `off` | `on` also polls TrainData `getTrainSchedule19Rec` when a headsign has no track. |
 | `NJT_TRACK_STATIONS` | the ten stations in the table above | Comma-separated station codes. Unknown codes, and a value with no code (such as `,`), are rejected. |
 | `NJT_TRACK_POLL_SECS` | `600` | Seconds for one full station-board cycle when boards are on. Allowed range 120–86400. |
-| `NJT_OCCUPANCY` | `off` | `on` polls TrainData boards and fills crowding on `/rail/vehicle-positions.pb`. |
+| `NJT_OCCUPANCY` | `on` | `off` (or `false` or `0`) stops TrainData board polling for crowding and consist. Rail credentials are still required to poll. |
 | `NJT_OCCUPANCY_STATIONS` | `SE,NP,MP,TR` | Comma-separated station codes. Unknown codes, and a value with no code, are rejected. |
 | `NJT_OCCUPANCY_POLL_SECS` | `180` | Seconds for one full crowding cycle. Allowed range 120–86400. |
 | `NJT_OCCUPANCY_MAX_AGE_SECS` | `1200` | Drop a `CREATED_TIME` older than this. Allowed range 60–86400. |
@@ -400,7 +402,7 @@ GTFS_MCP_HTTP_HEADERS = "{\"x-njt-proxy-key\":\"replace-me\"}"
 ## Layout
 
 - `crates/njt-client` — reusable rail and bus client, token manager, and mode-`0600` cache. A second binary can depend on this crate without the HTTP server.
-- `crates/njt-gtfs-proxy` — axum GET server, response cache, rail fare files, track assignments, and optional car crowding.
+- `crates/njt-gtfs-proxy` — axum GET server, response cache, rail fare files, track assignments, and car crowding and consist on vehicle positions.
 - `data/fares/` — checked-in 2026 rail fare tables and the PDFs they were read from. `scripts/refresh_fares.py` rebuilds the CSVs.
 
 Tests talk to a local mock only. They use placeholder usernames and fake tokens.
@@ -416,7 +418,7 @@ These differ across NJ Transit's PDF, swagger, and developer-portal samples. The
 - The rail PDF says to call `getToken` once per day and that the counter resets at midnight. The developer portal also describes rail tokens as valid for "hours" without a number. Cached rail tokens expire at the next America/New_York midnight, and sooner when a data call rejects them.
 - `getToken` and `isValidToken` share the 10-calls-per-day rail budget. This program does not call `isValidToken`.
 - Data calls are not counted against that budget, but they sometimes return HTTP 200 with JSON or the literal body `Null`. Those responses are errors.
-- Rail `getGTFS` also answers GET with no token on the test and production hosts. Trip updates from the test feed put the track in `stop_headsign` (`Track:11`) and often leave `trip_id` empty on `ADDED` entities whose id is `trip_short_name`. TrainData `getTrainSchedule19Rec` is a separate token and a separate 10-calls-per-day mint budget. Current and vehicle calls on that API share a published daily cap of 40,000. This proxy does not poll it unless `NJT_TRACK_BOARDS=on` or `NJT_OCCUPANCY=on`. Crowding uses the same call and the same token. A station both features need is fetched once.
+- Rail `getGTFS` also answers GET with no token on the test and production hosts. Trip updates from the test feed put the track in `stop_headsign` (`Track:11`) and often leave `trip_id` empty on `ADDED` entities whose id is `trip_short_name`. TrainData `getTrainSchedule19Rec` is a separate token and a separate 10-calls-per-day mint budget. Current and vehicle calls on that API share a published daily cap of 40,000. This proxy does not poll it unless `NJT_TRACK_BOARDS=on` or occupancy is on (the default whenever rail credentials are set). Crowding uses the same call and the same token. A station both features need is fetched once. Set `NJT_OCCUPANCY=off` to leave the TrainData budget for other uses.
 
 ## Development
 

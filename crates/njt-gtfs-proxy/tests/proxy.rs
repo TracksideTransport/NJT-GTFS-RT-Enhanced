@@ -115,9 +115,19 @@ async fn healthz_reports_enabled_apis() {
     assert!(body.contains("\"ok\":true"));
     assert!(body.contains("\"rail\":true"));
     assert!(body.contains("\"bus\":false"));
-    assert!(body.contains("\"occupancy\":false"));
+    assert!(body.contains("\"occupancy\":true"));
     assert!(body.contains("\"occupancy_trains\":0"));
     assert!(body.contains("\"occupancy_last_success\":null"));
+}
+
+#[tokio::test]
+async fn healthz_reports_occupancy_off_when_explicitly_disabled() {
+    let server = MockServer::start().await;
+    let router = app(&server, &[("NJT_OCCUPANCY", "off")], clock()).await;
+    let (status, body, _) = get(router, "/healthz", None).await;
+    assert_eq!(status, StatusCode::OK);
+    assert!(body.contains("\"occupancy\":false"));
+    assert!(body.contains("\"occupancy_trains\":0"));
 }
 
 #[tokio::test]
@@ -368,5 +378,22 @@ async fn proxy_token_cache_is_mode_600() {
         use std::os::unix::fs::PermissionsExt;
         let mode = std::fs::metadata(&path).expect("meta").permissions().mode() & 0o777;
         assert_eq!(mode, 0o600);
+    }
+}
+
+#[test]
+fn occupancy_defaults_to_on() {
+    let config = Config::from_vars(None::<(&str, &str)>).expect("defaults");
+    assert!(config.occupancy_enabled());
+    let explicit = Config::from_vars([("NJT_OCCUPANCY", "on")]).expect("on");
+    assert!(explicit.occupancy_enabled());
+}
+
+#[test]
+fn occupancy_explicit_off_is_accepted() {
+    for value in ["off", "false", "0", "OFF"] {
+        let config =
+            Config::from_vars([("NJT_OCCUPANCY", value)]).unwrap_or_else(|_| panic!("{value}"));
+        assert!(!config.occupancy_enabled(), "{value}");
     }
 }
