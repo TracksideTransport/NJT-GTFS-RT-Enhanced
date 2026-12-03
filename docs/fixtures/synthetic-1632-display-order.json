@@ -1,0 +1,56 @@
+{
+  "_note": "SYNTHETIC. Not an NJ Transit capture. Contrast fixture for PASC 1632. CAR_POSITION is assigned left-to-right as the rider display draws the consist (7723 first, cab 7637 last). This is not a claimed live layout.",
+  "ITEMS": [
+    {
+      "TRAIN_ID": "1632",
+      "CAPACITY": [
+        {
+          "VEHICLE_NO": "1632",
+          "CREATED_TIME": "03-Dec-2026 05:00:00 PM",
+          "CUR_CAPACITY_COLOR": "",
+          "CUR_PERCENTAGE": "",
+          "SECTIONS": [
+            {
+              "SECTION_POSITION": "Back",
+              "CARS": [
+                {
+                  "CAR_NO": "7723",
+                  "CAR_POSITION": "1",
+                  "CAR_REST": false,
+                  "CUR_CAPACITY_COLOR": "#0B6623",
+                  "CUR_PERCENTAGE": ""
+                },
+                {
+                  "CAR_NO": "7746",
+                  "CAR_POSITION": "2",
+                  "CAR_REST": false,
+                  "CUR_CAPACITY_COLOR": "#FFD300",
+                  "CUR_PERCENTAGE": ""
+                }
+              ]
+            },
+            {
+              "SECTION_POSITION": "Front",
+              "CARS": [
+                {
+                  "CAR_NO": "7018",
+                  "CAR_POSITION": "3",
+                  "CAR_REST": false,
+                  "CUR_CAPACITY_COLOR": "#0B6623",
+                  "CUR_PERCENTAGE": ""
+                },
+                {
+                  "CAR_NO": "7637",
+                  "CAR_POSITION": "4",
+                  "CAR_REST": false,
+                  "CUR_CAPACITY_COLOR": "#FFD300",
+                  "CUR_PERCENTAGE": ""
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
