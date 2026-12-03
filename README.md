@@ -67,6 +67,32 @@ The percentage is copied as an integer and is not rescaled. It looks seat-based 
 
 Each car becomes one carriage when `CAR_POSITION` is exactly 1, 2, …, N with no gaps. `id` and `label` are `CAR_NO`. `carriage_sequence` is `CAR_POSITION`. The assumption, which NJ Transit does not publish, is that position 1 is the front car in the direction of travel. A gap drops the whole carriage list. The train-level status is still set. A vehicle that already has an occupancy field is left as the upstream feed sent it. A reading whose `CREATED_TIME` (America/New_York) is older than `NJT_OCCUPANCY_MAX_AGE_SECS` (default 1200) is dropped. A failed poll keeps the previous snapshot until those timestamps age out.
 
+#### Two reported `CAPACITY` shapes
+
+The owner's 3 Dec 2026 comment on issue #15 disagrees with the shape the parser was written for. No real payload is available to settle it, so both are recorded here.
+
+| Shape | Status | What the proxy does |
+| --- | --- | --- |
+| `CAPACITY[0]` is one train object with `CUR_CAPACITY_COLOR`, `CUR_PERCENTAGE`, and `SECTIONS[].CARS[]` (`CAR_NO`, `CAR_POSITION`, `CUR_CAPACITY_COLOR`, `CUR_PERCENTAGE`). | **Implemented.** Seen in the earlier exploration, covered by synthetic-fixture tests. | Train status and percentage come from the object. One carriage per car, sorted by `CAR_POSITION`. |
+| `CAPACITY[]` has one entry per car, each with `CUR_PASSENGER_COUNT` and a crowding colour. | **Reported only, unconfirmed.** No payload has been seen and no key names beyond the owner's comment are known. | Read only through keys the parser already knows (`VEHICLE_NO`, `CREATED_TIME`, `CAR_NO`, `CAR_POSITION`, `CUR_CAPACITY_COLOR`, `CUR_PERCENTAGE`). Detected when `CAPACITY[0]` has `CAR_NO` and `CAR_POSITION` and no `SECTIONS`. |
+
+For the per-car form the proxy emits `multi_carriage_details` only. It sets no train-level `occupancy_status` or `occupancy_percentage`, because no train-level key is known for that form and the proxy does not average cars. Entries for a different `VEHICLE_NO` are skipped, and the reading's age is that of the oldest car. A car with a known colour but no `CUR_PERCENTAGE` gets its status and a percentage of `-1`.
+
+**TODO (issue #15):** `CUR_PASSENGER_COUNT` is not read. How a passenger count maps to `occupancy_percentage` (the capacity to divide by, and whether the scale is seat-based) is unknown, so nothing is guessed. Decide once a real payload exists. Until then a per-car entry without `CUR_PERCENTAGE` has no percentage.
+
+#### Unverified assumptions
+
+Status as of 3 Dec 2026. None of these is verified yet. Issue #15 tracks the evidence.
+
+| Assumption | Status |
+| --- | --- |
+| Green at or below 5 is `EMPTY`; red at or above 130 is `CRUSHED_STANDING_ROOM_ONLY` | Unknown. NJ Transit does not publish the cuts. |
+| `CAR_POSITION` 1 is the front of the train in its direction of travel | Unknown. Not published. |
+| Yellow and red are emitted on the network | Unknown. Only green was seen, on 1 Dec 2026. Yellow and red behaviour is tested on synthetic fixtures only and may be rare. |
+| The join to vehicle positions (entity id, `vehicle.id`, `vehicle.label`, or a static trip's train number matches `VEHICLE_NO`) | Unknown. Not checked against a live `vehicle-positions.pb`. |
+| The percentage scale is seat-based | Unknown. Copied through without rescaling. |
+| Which `CAPACITY` shape is real | Unknown. See the table above. |
+
 The response header `x-njt-occupancy` is `added` or `passthrough`. `/healthz` reports whether the poller is running, when a crowding board last succeeded, and how many trains still have a fresh reading.
 
 ## What it serves

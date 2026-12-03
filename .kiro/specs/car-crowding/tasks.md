@@ -37,3 +37,8 @@ Implementation of `.kiro/specs/car-crowding/`. Issue #12 is not in this list.
   - Prove the poller does not call any client method except `fetch_station_board`, and that a shared station is fetched once.
   - Run fmt, clippy, test, and rustdoc from a clean tree.
   - _Requirements: 3.4, 8.1–8.4_
+
+- [x] 7. Issue #15: both `CAPACITY` shapes (draft, unconfirmed)
+  - Tests for the sectioned shape and tolerant parsing of the reported one-entry-per-car shape through known keys only (Requirement 9).
+  - README and spec list each unverified assumption with its status.
+- [ ] 8. TODO(#15): map `CUR_PASSENGER_COUNT` to `occupancy_percentage` after a real payload is seen. Blocked on evidence; nothing is guessed.

@@ -1,5 +1,18 @@
 //! `CAPACITY` objects from a TrainData `getTrainSchedule19Rec` body.
 //!
+//! Two `CAPACITY` shapes are read.
+//!
+//! 1. **Implemented, shape seen in earlier exploration:** `CAPACITY[0]` is one
+//!    train object with `CUR_CAPACITY_COLOR`, `CUR_PERCENTAGE`, and
+//!    `SECTIONS[].CARS[]`.
+//! 2. **Reported, unconfirmed:** `CAPACITY[]` has one entry per car (issue #15,
+//!    3 Dec 2026). No real payload has been seen, so this is read only through
+//!    keys the parser already knows: `VEHICLE_NO`, `CREATED_TIME`, `CAR_NO`,
+//!    `CAR_POSITION`, `CUR_CAPACITY_COLOR`, and `CUR_PERCENTAGE`.
+//!    `CUR_PASSENGER_COUNT` is deliberately not read.
+//!    TODO(#15): decide how a passenger count maps to `occupancy_percentage`
+//!    once a real payload shows the field and its scale.
+//!
 //! Section percentages and `PREV_*` fields are ignored. `CAR_REST` is not
 //! copied: carriage labels are the car number only. `CAR_POSITION` is assumed
 //! to count from the front of the train in its direction of travel. That
@@ -40,7 +53,7 @@ pub struct CarriageReading {
     pub percentage: i32,
 }
 
-/// Reads every `ITEMS[].CAPACITY[0]` that has a train number and a timestamp.
+/// Reads every `ITEMS[].CAPACITY` that has a train number and a timestamp.
 ///
 /// # Arguments
 ///
@@ -48,7 +61,10 @@ pub struct CarriageReading {
 ///
 /// # Returns
 ///
-/// One reading per item that has a usable first `CAPACITY` element. An empty
+/// One reading per item that has a usable `CAPACITY`. The first element is the
+/// train object, unless it carries `CAR_NO` and `CAR_POSITION` and no `SECTIONS`.
+/// Then the whole array is read as one entry per car (reported, unconfirmed;
+/// see the module docs). An empty
 /// `CAPACITY`, bad JSON, or a missing timestamp yields nothing for that item.
 /// When one board repeats a train, the later `CREATED_TIME` wins.
 ///
@@ -134,7 +150,8 @@ pub fn parse_created_time(text: &str) -> Option<DateTime<Utc>> {
 ///
 /// # Returns
 ///
-/// The first `CAPACITY` element, or `None` when it is missing or incomplete.
+/// A reading from the first `CAPACITY` element, or from every element when the
+/// first one looks like a per-car entry. `None` when it is missing or incomplete.
 ///
 /// # Errors
 ///
@@ -153,20 +170,201 @@ pub fn parse_created_time(text: &str) -> Option<DateTime<Utc>> {
 /// ```
 fn reading_from_item(item: &serde_json::Value) -> Option<TrainReading> {
     let capacity = item.get("CAPACITY").and_then(|value| value.as_array())?;
-    let capacity = capacity.first()?;
-    let vehicle_no = text(capacity, "VEHICLE_NO")?.to_string();
-    let created_at = text(capacity, "CREATED_TIME").and_then(parse_created_time)?;
+    let first = capacity.first()?;
+    if is_car_entry(first) {
+        return reading_from_car_entries(capacity);
+    }
+    let vehicle_no = text(first, "VEHICLE_NO")?.to_string();
+    let created_at = text(first, "CREATED_TIME").and_then(parse_created_time)?;
     let load = map_train(
-        text(capacity, "CUR_CAPACITY_COLOR"),
-        text(capacity, "CUR_PERCENTAGE"),
+        text(first, "CUR_CAPACITY_COLOR"),
+        text(first, "CUR_PERCENTAGE"),
     );
     Some(TrainReading {
         vehicle_no,
         created_at,
         status: load.status,
         percentage: load.percentage,
-        carriages: carriages_from(capacity),
+        carriages: carriages_from(first),
     })
+}
+
+/// Tells the reported one-entry-per-car form from the train object.
+///
+/// # Arguments
+///
+/// * `entry` — The first `CAPACITY` element.
+///
+/// # Returns
+///
+/// `true` when the entry has `CAR_NO` and `CAR_POSITION` at its top level and
+/// no `SECTIONS`. The train object seen so far never has those keys there, so
+/// it keeps its existing behaviour.
+///
+/// # Errors
+///
+/// This function does not return an error.
+///
+/// # Panics
+///
+/// This function does not panic.
+///
+/// # Examples
+///
+/// ```
+/// use njt_gtfs_proxy::occupancy::parse_capacity;
+///
+/// assert!(parse_capacity(br##"{"ITEMS":[{"CAPACITY":[{"CAR_NO":"1"}]}]}"##).is_empty());
+/// ```
+fn is_car_entry(entry: &serde_json::Value) -> bool {
+    entry.get("SECTIONS").is_none()
+        && text(entry, "CAR_NO").is_some()
+        && text(entry, "CAR_POSITION").is_some()
+}
+
+/// Builds a reading from a `CAPACITY` array with one entry per car.
+///
+/// Reported by the owner, not confirmed by a payload. Train-level status and
+/// percentage are left unset: no train-level key is known for this form and
+/// they are not computed from the cars. `CREATED_TIME` is the oldest among the
+/// cars, so one stale car makes the whole reading age out early.
+///
+/// # Arguments
+///
+/// * `entries` — The `CAPACITY` array.
+///
+/// # Returns
+///
+/// A reading with carriages (positions must be exactly 1..N), or `None` when
+/// the first entry has no `VEHICLE_NO` or no entry has a usable `CREATED_TIME`.
+/// Entries for a different `VEHICLE_NO`, or without `CAR_NO`, `CAR_POSITION`, or
+/// `CREATED_TIME`, are skipped.
+///
+/// # Errors
+///
+/// This function does not return an error.
+///
+/// # Panics
+///
+/// This function does not panic.
+///
+/// # Examples
+///
+/// ```
+/// use njt_gtfs_proxy::occupancy::parse_capacity;
+///
+/// let raw = br##"{"ITEMS":[{"CAPACITY":[
+///   {"VEHICLE_NO":"7","CREATED_TIME":"01-Dec-2026 03:05:25 PM","CAR_NO":"A","CAR_POSITION":"1","CUR_CAPACITY_COLOR":"#0B6623","CUR_PERCENTAGE":"4"}
+/// ]}]}"##;
+/// let reading = &parse_capacity(raw)[0];
+/// assert_eq!(reading.status, None);
+/// assert_eq!(reading.carriages.as_ref().map(Vec::len), Some(1));
+/// ```
+fn reading_from_car_entries(entries: &[serde_json::Value]) -> Option<TrainReading> {
+    let vehicle_no = text(entries.first()?, "VEHICLE_NO")?.to_string();
+    let mut created_at: Option<DateTime<Utc>> = None;
+    let mut cars = Vec::new();
+    for entry in entries {
+        let same_vehicle = text(entry, "VEHICLE_NO")
+            .is_some_and(|value| crate::tracks::same_train(value, &vehicle_no));
+        let Some(time) = text(entry, "CREATED_TIME").and_then(parse_created_time) else {
+            continue;
+        };
+        if !same_vehicle {
+            continue;
+        }
+        if let Some(car) = car_from(entry) {
+            created_at = Some(created_at.map_or(time, |oldest| oldest.min(time)));
+            cars.push(car);
+        }
+    }
+    Some(TrainReading {
+        vehicle_no,
+        created_at: created_at?,
+        status: None,
+        percentage: None,
+        carriages: contiguous(cars),
+    })
+}
+
+/// Reads one car object. Shared by both `CAPACITY` shapes.
+///
+/// # Arguments
+///
+/// * `car` — An object with `CAR_NO`, `CAR_POSITION`, and optional colour fields.
+///
+/// # Returns
+///
+/// The car, or `None` when `CAR_NO` is blank or `CAR_POSITION` is not a
+/// positive integer.
+///
+/// # Errors
+///
+/// This function does not return an error.
+///
+/// # Panics
+///
+/// This function does not panic.
+///
+/// # Examples
+///
+/// ```
+/// use njt_gtfs_proxy::occupancy::parse_capacity;
+///
+/// assert!(parse_capacity(br##"{"ITEMS":[{"CAPACITY":[{"VEHICLE_NO":"1"}]}]}"##).is_empty());
+/// ```
+fn car_from(car: &serde_json::Value) -> Option<CarriageReading> {
+    let id = text(car, "CAR_NO")?;
+    let sequence = text(car, "CAR_POSITION")?
+        .parse::<u32>()
+        .ok()
+        .filter(|sequence| *sequence != 0)?;
+    let (status, percentage) =
+        map_car(text(car, "CUR_CAPACITY_COLOR"), text(car, "CUR_PERCENTAGE"));
+    Some(CarriageReading {
+        id: id.to_string(),
+        label: id.to_string(),
+        sequence,
+        status,
+        percentage,
+    })
+}
+
+/// Sorts cars by position and keeps them only when positions are exactly 1..N.
+///
+/// # Arguments
+///
+/// * `cars` — Cars in any order.
+///
+/// # Returns
+///
+/// The sorted cars, or `None` when empty or when a position skips or repeats.
+///
+/// # Errors
+///
+/// This function does not return an error.
+///
+/// # Panics
+///
+/// This function does not panic.
+///
+/// # Examples
+///
+/// ```
+/// use njt_gtfs_proxy::occupancy::parse_capacity;
+///
+/// assert!(parse_capacity(br##"{"ITEMS":[{"CAPACITY":[{"CAR_NO":"A","CAR_POSITION":"2"}]}]}"##).is_empty());
+/// ```
+fn contiguous(mut cars: Vec<CarriageReading>) -> Option<Vec<CarriageReading>> {
+    if cars.is_empty() {
+        return None;
+    }
+    cars.sort_by_key(|car| car.sequence);
+    let ok = cars
+        .iter()
+        .enumerate()
+        .all(|(index, car)| car.sequence == index as u32 + 1);
+    ok.then_some(cars)
 }
 
 /// Flattens cars and keeps them only when positions are exactly 1..N.
@@ -214,42 +412,9 @@ fn carriages_from(capacity: &serde_json::Value) -> Option<Vec<CarriageReading>> 
         let Some(list) = section.get("CARS").and_then(|value| value.as_array()) else {
             continue;
         };
-        for car in list {
-            let Some(id) = text(car, "CAR_NO") else {
-                continue;
-            };
-            let Some(sequence) =
-                text(car, "CAR_POSITION").and_then(|value| value.parse::<u32>().ok())
-            else {
-                continue;
-            };
-            if sequence == 0 {
-                continue;
-            }
-            let (status, percentage) =
-                map_car(text(car, "CUR_CAPACITY_COLOR"), text(car, "CUR_PERCENTAGE"));
-            cars.push(CarriageReading {
-                id: id.to_string(),
-                label: id.to_string(),
-                sequence,
-                status,
-                percentage,
-            });
-        }
+        cars.extend(list.iter().filter_map(car_from));
     }
-    if cars.is_empty() {
-        return None;
-    }
-    cars.sort_by_key(|car| car.sequence);
-    let contiguous = cars
-        .iter()
-        .enumerate()
-        .all(|(index, car)| car.sequence == index as u32 + 1);
-    if contiguous {
-        Some(cars)
-    } else {
-        None
-    }
+    contiguous(cars)
 }
 
 /// Keeps the newer reading when `VEHICLE_NO` matches, ignoring leading zeros.

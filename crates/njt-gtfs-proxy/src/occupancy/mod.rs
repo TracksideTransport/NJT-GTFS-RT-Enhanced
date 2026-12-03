@@ -8,6 +8,12 @@
 //! front of the train are unverified. See [`EMPTY_MAX_PERCENTAGE`] and
 //! [`CRUSHED_MIN_PERCENTAGE`].
 //!
+//! Two `CAPACITY` shapes are handled: `CAPACITY[0]` with `SECTIONS[].CARS[]`
+//! (implemented) and one entry per car (reported in issue #15, unconfirmed,
+//! read only through already-known keys). Yellow and red being rare, the join
+//! to vehicle positions, and the percentage scale are also unverified. See the
+//! README.
+//!
 //! # Module map
 //!
 //! - `color` — green, yellow, and red to `OccupancyStatus`.
@@ -293,6 +299,201 @@ mod tests {
         assert_eq!(car.status, OccupancyStatus::NoDataAvailable as i32);
         assert_eq!(car.percentage, -1);
         assert_eq!(grey_car.status, None);
+    }
+
+    const SECTIONED: &str = r##"{"VEHICLE_NO":"3154","CREATED_TIME":"01-Dec-2026 03:05:25 PM","CUR_CAPACITY_COLOR":"#0B6623","CUR_PERCENTAGE":"4","SECTIONS":[
+        {"SECTION":"Rear","CARS":[
+            {"CAR_NO":"3","CAR_POSITION":"3","CUR_CAPACITY_COLOR":"#FF0000","CUR_PERCENTAGE":"140"},
+            {"CAR_NO":"4","CAR_POSITION":"4","CUR_CAPACITY_COLOR":"#0B6623","CUR_PERCENTAGE":"30"}
+        ]},
+        {"SECTION":"Front","CARS":[
+            {"CAR_NO":"1","CAR_POSITION":"1","CUR_CAPACITY_COLOR":"#0B6623","CUR_PERCENTAGE":"5"},
+            {"CAR_NO":"2","CAR_POSITION":"2","CUR_CAPACITY_COLOR":"#FFD300","CUR_PERCENTAGE":"70"}
+        ]}
+    ]}"##;
+
+    #[test]
+    fn sectioned_shape_maps_one_carriage_per_car_front_to_back() {
+        let train = reading(SECTIONED);
+        assert_eq!(train.status, Some(OccupancyStatus::Empty as i32));
+        assert_eq!(train.percentage, Some(4));
+        let cars = train.carriages.expect("contiguous 1..4");
+        let rows: Vec<_> = cars
+            .iter()
+            .map(|car| (car.id.as_str(), car.sequence, car.status, car.percentage))
+            .collect();
+        assert_eq!(
+            rows,
+            vec![
+                ("1", 1, OccupancyStatus::Empty as i32, 5),
+                ("2", 2, OccupancyStatus::FewSeatsAvailable as i32, 70),
+                ("3", 3, OccupancyStatus::CrushedStandingRoomOnly as i32, 140),
+                ("4", 4, OccupancyStatus::ManySeatsAvailable as i32, 30),
+            ]
+        );
+    }
+
+    #[test]
+    fn sectioned_shape_drops_carriages_unless_positions_are_one_to_n() {
+        for positions in [["2", "3"], ["1", "3"], ["1", "1"]] {
+            let raw = format!(
+                r##"{{"VEHICLE_NO":"1","CREATED_TIME":"01-Dec-2026 03:05:25 PM","CUR_CAPACITY_COLOR":"#0B6623","CUR_PERCENTAGE":"9","SECTIONS":[{{"CARS":[
+                    {{"CAR_NO":"A","CAR_POSITION":"{}","CUR_CAPACITY_COLOR":"#0B6623","CUR_PERCENTAGE":"1"}},
+                    {{"CAR_NO":"B","CAR_POSITION":"{}","CUR_CAPACITY_COLOR":"#0B6623","CUR_PERCENTAGE":"1"}}
+                ]}}]}}"##,
+                positions[0], positions[1]
+            );
+            let train = reading(&raw);
+            assert!(train.carriages.is_none(), "{positions:?}");
+            assert_eq!(train.percentage, Some(9), "train level survives");
+        }
+    }
+
+    #[test]
+    fn sectioned_shape_skips_position_zero_before_the_contiguity_check() {
+        let train = reading(
+            r##"{"VEHICLE_NO":"1","CREATED_TIME":"01-Dec-2026 03:05:25 PM","CUR_CAPACITY_COLOR":"#0B6623","CUR_PERCENTAGE":"9","SECTIONS":[{"CARS":[
+                {"CAR_NO":"X","CAR_POSITION":"0","CUR_CAPACITY_COLOR":"#0B6623","CUR_PERCENTAGE":"1"},
+                {"CAR_NO":"A","CAR_POSITION":"1","CUR_CAPACITY_COLOR":"#0B6623","CUR_PERCENTAGE":"1"}
+            ]}]}"##,
+        );
+        assert_eq!(train.carriages.expect("cars").len(), 1);
+    }
+
+    #[test]
+    fn sectioned_shape_uses_only_the_first_capacity_entry() {
+        let raw = format!(
+            r##"{SECTIONED},{{"VEHICLE_NO":"3154","CREATED_TIME":"01-Dec-2026 03:05:25 PM","CUR_CAPACITY_COLOR":"#FF0000","CUR_PERCENTAGE":"1"}}"##
+        );
+        let train = reading(&raw);
+        assert_eq!(train.carriages.expect("cars").len(), 4);
+        assert_eq!(train.percentage, Some(4));
+    }
+
+    // Reported in issue #15 on 3 Dec 2026, never seen in a real payload. Only
+    // keys the parser already knew are used; CUR_PASSENGER_COUNT is ignored.
+    fn car_entry(
+        vehicle: &str,
+        time: &str,
+        no: &str,
+        position: &str,
+        color: &str,
+        pct: &str,
+    ) -> String {
+        format!(
+            r##"{{"VEHICLE_NO":"{vehicle}","CREATED_TIME":"{time}","CAR_NO":"{no}","CAR_POSITION":"{position}","CUR_CAPACITY_COLOR":"{color}","CUR_PERCENTAGE":"{pct}","CUR_PASSENGER_COUNT":"17"}}"##
+        )
+    }
+
+    #[test]
+    fn per_car_entries_become_carriages_without_a_train_level_status() {
+        let t = "01-Dec-2026 03:05:25 PM";
+        let raw = [
+            car_entry("3154", t, "B", "2", "#FFD300", "50"),
+            car_entry("3154", t, "A", "1", "#0B6623", "2"),
+            car_entry("3154", t, "C", "3", "#FF0000", "131"),
+        ]
+        .join(",");
+        let train = reading(&raw);
+        assert_eq!(train.vehicle_no, "3154");
+        assert_eq!(train.status, None);
+        assert_eq!(train.percentage, None);
+        let cars = train.carriages.expect("contiguous");
+        let rows: Vec<_> = cars
+            .iter()
+            .map(|car| (car.id.as_str(), car.sequence, car.status, car.percentage))
+            .collect();
+        assert_eq!(
+            rows,
+            vec![
+                ("A", 1, OccupancyStatus::Empty as i32, 2),
+                ("B", 2, OccupancyStatus::FewSeatsAvailable as i32, 50),
+                ("C", 3, OccupancyStatus::CrushedStandingRoomOnly as i32, 131),
+            ]
+        );
+    }
+
+    #[test]
+    fn per_car_entries_are_tolerant_only_where_keys_are_known() {
+        let t = "01-Dec-2026 03:05:25 PM";
+        // A gap drops the carriage list (reading still exists, no carriages).
+        let gap = reading(
+            &[
+                car_entry("1", t, "A", "1", "#0B6623", "1"),
+                car_entry("1", t, "C", "3", "#0B6623", "1"),
+            ]
+            .join(","),
+        );
+        assert!(gap.carriages.is_none());
+        // Entries for another train, or with an unusable position, are skipped.
+        let mixed = reading(
+            &[
+                car_entry("1", t, "A", "1", "#0B6623", "1"),
+                car_entry("2", t, "X", "2", "#FF0000", "1"),
+                car_entry("1", t, "Y", "zero", "#FF0000", "1"),
+                car_entry("01", t, "B", "2", "#0B6623", "1"),
+            ]
+            .join(","),
+        );
+        assert_eq!(mixed.carriages.expect("cars").len(), 2);
+        // Unknown colour: carriage kept as NO_DATA, no percentage.
+        let grey = reading(&car_entry("1", t, "A", "1", "#000000", "5"));
+        let car = &grey.carriages.expect("one car")[0];
+        assert_eq!(car.status, OccupancyStatus::NoDataAvailable as i32);
+        assert_eq!(car.percentage, -1);
+        // Passenger count alone never becomes a percentage.
+        let count_only = reading(
+            r##"{"VEHICLE_NO":"1","CREATED_TIME":"01-Dec-2026 03:05:25 PM","CAR_NO":"A","CAR_POSITION":"1","CUR_CAPACITY_COLOR":"#0B6623","CUR_PASSENGER_COUNT":"40"}"##,
+        );
+        assert_eq!(count_only.carriages.expect("car")[0].percentage, -1);
+        // No VEHICLE_NO or no usable time: no reading at all.
+        assert!(
+            parse_capacity(&capacity_board(r##"{"CAR_NO":"A","CAR_POSITION":"1"}"##)).is_empty()
+        );
+        assert!(parse_capacity(&capacity_board(&car_entry(
+            "1", "bad", "A", "1", "#0B6623", "1"
+        )))
+        .is_empty());
+    }
+
+    #[test]
+    fn per_car_reading_age_follows_the_oldest_car() {
+        let raw = [
+            car_entry("1", "01-Dec-2026 03:05:25 PM", "A", "1", "#0B6623", "1"),
+            car_entry("1", "01-Dec-2026 03:00:00 PM", "B", "2", "#0B6623", "1"),
+        ]
+        .join(",");
+        let train = reading(&raw);
+        assert_eq!(
+            Some(train.created_at),
+            parse_created_time("01-Dec-2026 03:00:00 PM")
+        );
+    }
+
+    #[test]
+    fn per_car_entries_merge_into_multi_carriage_details_only() {
+        let t = "01-Dec-2026 03:05:25 PM";
+        let train = reading(
+            &[
+                car_entry("3154", t, "A", "1", "#0B6623", "3"),
+                car_entry("3154", t, "B", "2", "#FFD300", "40"),
+            ]
+            .join(","),
+        );
+        let merged = super::merge_vehicle_positions(
+            &feed("3154", VehiclePosition::default()),
+            &[train],
+            &StaticIndex::default(),
+        )
+        .expect("merged");
+        let vehicle = only_vehicle(&merged);
+        assert_eq!(vehicle.occupancy_status, None);
+        assert_eq!(vehicle.occupancy_percentage, None);
+        assert_eq!(vehicle.multi_carriage_details.len(), 2);
+        assert_eq!(
+            vehicle.multi_carriage_details[1].occupancy_percentage,
+            Some(40)
+        );
     }
 
     #[test]

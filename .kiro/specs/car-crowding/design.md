@@ -161,3 +161,20 @@ No test uses a live host, a real token, or a captured board.
 README gains a “Crowding” subsection under “What the proxy adds” and four rows in the environment table. The seat-scale note, the front-of-train assumption, and the unverified thresholds are in that subsection in plain language.
 
 Rust items follow `AGENTS.md`: module map, and `# Arguments`, `# Returns`, `# Errors`, `# Panics`, `# Examples` on every function.
+
+## `CAPACITY` shapes (issue #15)
+
+| Shape | Status | Parser path |
+| --- | --- | --- |
+| `CAPACITY[0]` is a train object with `SECTIONS[].CARS[]` | Implemented, synthetic-fixture tests | `reading_from_item`, `carriages_from` |
+| `CAPACITY[]` is one entry per car with `CUR_PASSENGER_COUNT` and a colour | Reported 3 Dec 2026, unconfirmed | `is_car_entry`, `reading_from_car_entries` |
+
+The two paths share `car_from` (car colour and percentage through `map_car`) and `contiguous` (sort and 1..N check), so the car rules cannot drift apart. The per-car path is chosen only when `CAPACITY[0]` has `CAR_NO` and `CAR_POSITION` and no `SECTIONS`; the train object seen so far has neither key at its top level, so its behaviour does not change.
+
+For the per-car shape: no train-level status or percentage (no known key, and averaging cars would be a guess); entries for another `VEHICLE_NO` are skipped; the reading's `CREATED_TIME` is the oldest car's, so one stale car ages the reading out early; `CUR_PASSENGER_COUNT` is not read.
+
+**TODO(#15):** map `CUR_PASSENGER_COUNT` to `occupancy_percentage` once a real payload shows the field, its scale, and the capacity divisor. The seat-based 133 figure in the assumptions is not enough to commit to.
+
+### Unverified assumptions, status 3 Dec 2026
+
+Cut-offs 5 and 130: unknown. `CAR_POSITION` 1 is the front: unknown. Yellow and red on the network: unknown (only green seen on 1 Dec 2026). Join to `vehicle-positions.pb`: unknown, no live feed checked. Percentage scale: unknown. Real `CAPACITY` shape: unknown.

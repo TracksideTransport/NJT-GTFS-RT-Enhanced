@@ -16,6 +16,10 @@ These are recorded here, in the design, and in the code comments. They are not N
 4. **Vehicle identity.** The exploration did not capture a live vehicle-position feed. The join follows the README: NJ Transit leaves `trip_id` empty and puts the train number on the feed entity id. `vehicle.id`, `vehicle.label`, and a static `trip_short_name` are extra keys.
 5. **Upstream occupancy.** The vehicle-position feed is not known to set occupancy. A non-empty upstream occupancy field is left as sent.
 
+6. **`CAPACITY` shape (issue #15).** Two shapes are on record. (a) Implemented: `CAPACITY[0]` is one train object with `SECTIONS[].CARS[]`. (b) Reported only, unconfirmed: `CAPACITY[]` has one entry per car, each with `CUR_PASSENGER_COUNT` and a crowding colour. Neither has a real payload in this repo.
+7. **Yellow and red.** Only green was seen, on 1 Dec 2026. Yellow and red are expected to be rare and are tested on synthetic fixtures only.
+8. **Per-car passenger count.** TODO(#15): how `CUR_PASSENGER_COUNT` maps to `occupancy_percentage` is unknown (capacity divisor, seat-based or not). It is not read.
+
 ## Requirements
 
 ### Requirement 1: Opt-in polling
@@ -127,3 +131,18 @@ These are recorded here, in the design, and in the code comments. They are not N
 2. Tests SHALL include the synthetic yellow/red/grey fixture. That file SHALL say it is synthetic.
 3. Tests SHALL NOT perform a network call and SHALL NOT contain a portal username, password, token, or a captured NJ Transit body.
 4. `cargo fmt --all --check`, `cargo clippy --workspace --all-targets --locked -- -D warnings`, `cargo test --workspace --locked`, and the rustdoc command in `AGENTS.md` SHALL pass.
+
+### Requirement 9: Reported one-entry-per-car shape (unconfirmed)
+
+**User story:** As a maintainer, I want the parser to cope with the shape the owner reported without inventing field names, so a real payload of either form does not break crowding.
+
+#### Acceptance criteria
+
+1. WHEN `CAPACITY[0]` has `CAR_NO` and `CAR_POSITION` and has no `SECTIONS`, the proxy SHALL treat the whole `CAPACITY` array as one entry per car.
+2. WHERE `CAPACITY[0]` does not match criterion 1, the proxy SHALL behave as in Requirements 4 to 6, unchanged.
+3. The proxy SHALL read an entry only through `VEHICLE_NO`, `CREATED_TIME`, `CAR_NO`, `CAR_POSITION`, `CUR_CAPACITY_COLOR`, and `CUR_PERCENTAGE`, and SHALL NOT read `CUR_PASSENGER_COUNT` or any other key.
+4. The proxy SHALL skip entries whose `VEHICLE_NO` differs from the first entry's (`tracks::same_train`), and entries with no `CREATED_TIME`, `CAR_NO`, or usable `CAR_POSITION`.
+5. The proxy SHALL emit carriages by Requirement 5 (sort, contiguity 1..N, colour and percentage per Requirement 4). A car whose `CUR_PERCENTAGE` is missing SHALL keep its colour status and use `-1`.
+6. The proxy SHALL NOT set train-level `occupancy_status` or `occupancy_percentage` for this shape, and SHALL NOT compute them from the cars.
+7. The reading's `CREATED_TIME` SHALL be the oldest among the accepted cars.
+8. TODO(#15): once a real payload shows how a passenger count relates to a percentage, add the mapping and a requirement for it. Until then no mapping SHALL be guessed.
