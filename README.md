@@ -69,12 +69,12 @@ Each car becomes one carriage when `CAR_POSITION` is exactly 1, 2, …, N with n
 
 #### Two reported `CAPACITY` shapes
 
-The owner's 3 Dec 2026 comment on issue #15 disagrees with the shape the parser was written for. No real payload is available to settle it, so both are recorded here.
+The owner's 3 Dec 2026 comment on issue #15 disagrees with the shape the parser was written for. Live TrainData boards read by Trackside later that day used the sectioned shape (first row), so that one is now seen on real data. The second row has not been seen.
 
 | Shape | Status | What the proxy does |
 | --- | --- | --- |
-| `CAPACITY[0]` is one train object with `CUR_CAPACITY_COLOR`, `CUR_PERCENTAGE`, and `SECTIONS[].CARS[]` (`CAR_NO`, `CAR_POSITION`, `CUR_CAPACITY_COLOR`, `CUR_PERCENTAGE`). | **Implemented.** Seen in the earlier exploration, covered by synthetic-fixture tests. | Train status and percentage come from the object. One carriage per car, sorted by `CAR_POSITION`. |
-| `CAPACITY[]` has one entry per car, each with `CUR_PASSENGER_COUNT` and a crowding colour. | **Reported only, unconfirmed.** No payload has been seen and no key names beyond the owner's comment are known. | Read only through keys the parser already knows (`VEHICLE_NO`, `CREATED_TIME`, `CAR_NO`, `CAR_POSITION`, `CUR_CAPACITY_COLOR`, `CUR_PERCENTAGE`). Detected when `CAPACITY[0]` has `CAR_NO` and `CAR_POSITION` and no `SECTIONS`. |
+| `CAPACITY[0]` is one train object with `CUR_CAPACITY_COLOR`, `CUR_PERCENTAGE`, and `SECTIONS[].CARS[]` (`CAR_NO`, `CAR_POSITION`, `CUR_CAPACITY_COLOR`, `CUR_PERCENTAGE`). | **Implemented, and seen on live data.** Trackside parsed it from real TrainData boards on 3 Dec 2026 (train 3852: eight cars, `CAR_POSITION` 1 to 8 with no gaps, a colour and a percentage per car). Also covered by synthetic-fixture tests. | Train status and percentage come from the object. One carriage per car, sorted by `CAR_POSITION`. |
+| `CAPACITY[]` has one entry per car, each with `CUR_PASSENGER_COUNT` and a crowding colour. | **Reported only, not seen.** Not present in the live boards read on 3 Dec 2026, and no key names beyond the owner's comment are known. | Read only through keys the parser already knows (`VEHICLE_NO`, `CREATED_TIME`, `CAR_NO`, `CAR_POSITION`, `CUR_CAPACITY_COLOR`, `CUR_PERCENTAGE`). Detected when `CAPACITY[0]` has `CAR_NO` and `CAR_POSITION` and no `SECTIONS`. |
 
 For the per-car form the proxy emits `multi_carriage_details` only. It sets no train-level `occupancy_status` or `occupancy_percentage`, because no train-level key is known for that form and the proxy does not average cars. Entries for a different `VEHICLE_NO` are skipped, and the reading's age is that of the oldest car. A car with a known colour but no `CUR_PERCENTAGE` gets its status and a percentage of `-1`.
 
@@ -87,11 +87,11 @@ Status as of 3 Dec 2026. None of these is verified yet. Issue #15 tracks the evi
 | Assumption | Status |
 | --- | --- |
 | Green at or below 5 is `EMPTY`; red at or above 130 is `CRUSHED_STANDING_ROOM_ONLY` | Unknown. NJ Transit does not publish the cuts. |
-| `CAR_POSITION` 1 is the front of the train in its direction of travel | Unknown. Not published. |
-| Yellow and red are emitted on the network | Unknown. Only green was seen, on 1 Dec 2026. Yellow and red behaviour is tested on synthetic fixtures only and may be rare. |
-| The join to vehicle positions (entity id, `vehicle.id`, `vehicle.label`, or a static trip's train number matches `VEHICLE_NO`) | Unknown. Not checked against a live `vehicle-positions.pb`. |
+| `CAR_POSITION` 1 is the front of the train in its direction of travel | Partly supported. On train 3852 (3 Dec 2026), positions 1 to 3 are the cars NJ Transit's DepartureVision page lists in its `Front` group, 4 to 6 in `Middle`, 7 and 8 in `Back`, so position 1 is at the front end by group. The order within a group is not confirmed. Not published by NJ Transit. |
+| Yellow and red are emitted on the network | Yellow seen: per-car yellow readings in live TrainData (train 3852, 3 Dec 2026) and on NJ Transit's DepartureVision page. Red not yet seen, so red behaviour is tested on synthetic fixtures only and may be rare. |
+| The join to vehicle positions (entity id, `vehicle.id`, `vehicle.label`, or a static trip's train number matches `VEHICLE_NO`) | Partly checked. Trackside joins readings to live trains by train number and matched them on 3 Dec 2026. This proxy's own join has not been checked against its `vehicle-positions.pb`. |
 | The percentage scale is seat-based | Unknown. Copied through without rescaling. |
-| Which `CAPACITY` shape is real | Unknown. See the table above. |
+| Which `CAPACITY` shape is real | The sectioned shape is seen on live data. The one-entry-per-car shape has not been seen. A train can have a train-level reading and no cars (train 3251, 3 Dec 2026; cause not determined). |
 
 The response header `x-njt-occupancy` is `added` or `passthrough`. `/healthz` reports whether the poller is running, when a crowding board last succeeded, and how many trains still have a fresh reading.
 
