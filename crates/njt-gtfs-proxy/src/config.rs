@@ -51,7 +51,7 @@ pub const ENV_TRACK_BOARDS: &str = "NJT_TRACK_BOARDS";
 pub const ENV_TRACK_STATIONS: &str = "NJT_TRACK_STATIONS";
 /// `NJT_TRACK_POLL_SECS`. Full station-board cycle when boards are on. Default 600.
 pub const ENV_TRACK_POLL: &str = "NJT_TRACK_POLL_SECS";
-/// `NJT_OCCUPANCY`. `off` (default). `on` polls TrainData boards for car crowding.
+/// `NJT_OCCUPANCY`. `on` (default). `off` stops TrainData polling for car crowding.
 pub const ENV_OCCUPANCY: &str = "NJT_OCCUPANCY";
 /// `NJT_OCCUPANCY_STATIONS`. Comma-separated station codes. Default `SE,NP,MP,TR`.
 pub const ENV_OCCUPANCY_STATIONS: &str = "NJT_OCCUPANCY_STATIONS";
@@ -504,7 +504,7 @@ impl Config {
         let occupancy = parse_switch(
             values.get(ENV_OCCUPANCY).map(String::as_str),
             ENV_OCCUPANCY,
-            false,
+            true,
         )?;
         let occupancy_stations =
             parse_occupancy_stations(values.get(ENV_OCCUPANCY_STATIONS).map(String::as_str))?;
@@ -737,7 +737,7 @@ impl Config {
     /// # Returns
     ///
     /// `true` only when both track enrichment and `NJT_TRACK_BOARDS=on` are set.
-    /// The default is off, so a normal process makes no station-board calls.
+    /// The default is off. Crowding still polls the same boards when occupancy is on.
     ///
     /// # Errors
     ///
@@ -767,8 +767,8 @@ impl Config {
     ///
     /// # Returns
     ///
-    /// `true` when `NJT_OCCUPANCY` is `on`. Polling still needs rail credentials
-    /// and at least one station. The default is off.
+    /// `true` when `NJT_OCCUPANCY` is `on` (the default). Polling still needs
+    /// rail credentials and at least one station. `off`, `false`, or `0` turns it off.
     ///
     /// # Errors
     ///
@@ -784,9 +784,13 @@ impl Config {
     /// use njt_gtfs_proxy::Config;
     ///
     /// let config = Config::from_vars(None::<(&str, &str)>).expect("defaults");
-    /// assert!(!config.occupancy_enabled());
-    /// let on = Config::from_vars([("NJT_OCCUPANCY", "on")]).expect("on");
-    /// assert!(on.occupancy_enabled());
+    /// assert!(config.occupancy_enabled());
+    /// let off = Config::from_vars([("NJT_OCCUPANCY", "off")]).expect("off");
+    /// assert!(!off.occupancy_enabled());
+    /// assert!(Config::from_vars([("NJT_OCCUPANCY", "false")])
+    ///     .expect("false")
+    ///     .occupancy_enabled()
+    ///     == false);
     /// assert!(Config::from_vars([("NJT_OCCUPANCY_STATIONS", "NOPE")]).is_err());
     /// assert!(Config::from_vars([("NJT_OCCUPANCY_POLL_SECS", "10")]).is_err());
     /// assert!(Config::from_vars([("NJT_OCCUPANCY_MAX_AGE_SECS", "1")]).is_err());

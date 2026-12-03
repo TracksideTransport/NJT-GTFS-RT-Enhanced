@@ -23,7 +23,7 @@
 //! - [`fares`] — checked-in rail fares added to `GET /rail/gtfs.zip`.
 //! - [`light_rail`] — flat Hudson-Bergen, Newark Light Rail, and River LINE fares.
 //! - [`tracks`] — platform stops, `assigned_stop_id`, and optional station boards.
-//! - [`occupancy`] — car crowding on `/rail/vehicle-positions.pb`, off unless configured.
+//! - [`occupancy`] — car crowding and consist on `/rail/vehicle-positions.pb`, on by default when rail credentials are set.
 //!
 //! The token manager and upstream client live in [`njt_client`] so another
 //! binary can reuse them without this HTTP server.

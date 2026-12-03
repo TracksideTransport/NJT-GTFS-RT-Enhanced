@@ -3,7 +3,7 @@
 Implementation of `.kiro/specs/car-crowding/`. Issue #12 is not in this list.
 
 - [x] 1. Configuration
-  - Add `NJT_OCCUPANCY`, `NJT_OCCUPANCY_STATIONS`, `NJT_OCCUPANCY_POLL_SECS`, and `NJT_OCCUPANCY_MAX_AGE_SECS` to `Config`, defaulting to off, `SE,NP,MP,TR`, 180, and 1200.
+  - Add `NJT_OCCUPANCY`, `NJT_OCCUPANCY_STATIONS`, `NJT_OCCUPANCY_POLL_SECS`, and `NJT_OCCUPANCY_MAX_AGE_SECS` to `Config`, defaulting to on, `SE,NP,MP,TR`, 180, and 1200.
   - Reject unknown stations, an empty station list, and out-of-range intervals at startup.
   - Build the TrainData client when track boards or crowding is on, using the existing token store.
   - _Requirements: 1.1, 1.2, 1.3, 1.4, 2.1, 2.2, 2.3, 2.4, 2.5, 6.7_
@@ -42,3 +42,4 @@ Implementation of `.kiro/specs/car-crowding/`. Issue #12 is not in this list.
   - Tests for the sectioned shape and tolerant parsing of the reported one-entry-per-car shape through known keys only (Requirement 9).
   - README and spec list each unverified assumption with its status.
 - [ ] 8. TODO(#15): map `CUR_PASSENGER_COUNT` to `occupancy_percentage` after a real payload is seen. Blocked on evidence; nothing is guessed.
+- [x] 9. Default `NJT_OCCUPANCY` on (issue #15, owner request to ship in the GTFS now). `off` / `false` / `0` still disables it. Fill empty `vehicle.id` and `vehicle.label` with `VEHICLE_NO`. Document fields with no GTFS-Realtime slot.

@@ -10,7 +10,7 @@ Content advisories (issue #12), `getTrainMap`, and `GetClosestStation` are not p
 
 | Topic | Decision |
 | --- | --- |
-| Default | `NJT_OCCUPANCY` defaults to `off`. Issue #11 suggested on whenever rail credentials are set. This spec follows the opt-in request and the existing `NJT_TRACK_BOARDS=off` default. |
+| Default | `NJT_OCCUPANCY` defaults to `on` when rail credentials are set. `NJT_OCCUPANCY=off` (or `false` or `0`) turns it off. `NJT_TRACK_BOARDS` stays off until set. |
 | Endpoint | `getTrainSchedule19Rec` only. `getTrainSchedule` has the same `CAPACITY` and a large `STOPS` array. |
 | Label | `label` is `CAR_NO`. `CAR_REST` is not appended. There is no GTFS-Realtime restroom field. |
 | Shared fetch | One board fetch per station when track boards and crowding are both on. Track-only behaviour is unchanged when crowding is off. |
@@ -97,9 +97,9 @@ For each `FeedEntity` that already has a `vehicle`:
 1. Skip it when `occupancy_status` is set, `occupancy_percentage` is set, or `multi_carriage_details` is non-empty.
 2. Collect candidates: entity id, `vehicle.id`, `vehicle.label`, and the indexed train number for `trip.trip_id` when `StaticIndex` has that trip. Do not treat a raw `trip_id` as a train number. A GTFS trip id can be a small integer that collides with a train number.
 3. Apply the fresh reading whose `VEHICLE_NO` matches any candidate via `same_train`.
-4. Set train `occupancy_status` only when the reading has one. Set train `occupancy_percentage` only when the reading has one. Set `multi_carriage_details` only when the carriage list is present.
+4. Set train `occupancy_status` only when the reading has one. Set train `occupancy_percentage` only when the reading has one. Set `multi_carriage_details` only when the carriage list is present. If `vehicle.id` or `vehicle.label` is empty, fill it with `VEHICLE_NO`. Do not overwrite a value the upstream feed already sent, and do not set license plate or wheelchair fields.
 
-No other vehicle field changes. An entity without `vehicle` is not given one.
+Position, trip, stop, and timestamp are not otherwise changed. An entity without a `VehiclePosition` is not given one. `SECTION_POSITION`, `CAR_REST`, and `VEHICLE_TYPE` have no GTFS-Realtime slot and are not written.
 
 The static index is the one `TrackHub` already builds when tracks are on (the default). When the index is not loaded yet, matching still uses the entity id and the vehicle id and label. That is the path the README describes for NJ Transit.
 
@@ -125,7 +125,7 @@ Existing fields stay. `/healthz` stays unauthenticated.
 
 | Variable | Default | Rule |
 | --- | --- | --- |
-| `NJT_OCCUPANCY` | `off` | `on` polls. Requires rail credentials to do any work. |
+| `NJT_OCCUPANCY` | `on` | `off` / `false` / `0` disables polling. Requires rail credentials to do any work. |
 | `NJT_OCCUPANCY_STATIONS` | `SE,NP,MP,TR` | Catalog codes. Unknown or empty fails. |
 | `NJT_OCCUPANCY_POLL_SECS` | `180` | 120–86400. Full cycle of the occupancy stations. |
 | `NJT_OCCUPANCY_MAX_AGE_SECS` | `1200` | 60–86400. Compared to `CREATED_TIME`, not to fetch time. |

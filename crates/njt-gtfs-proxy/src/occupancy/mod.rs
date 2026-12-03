@@ -1,17 +1,20 @@
-//! Car-level crowding from TrainData station boards.
+//! Car-level crowding and consist from TrainData station boards.
 //!
 //! `GET /rail/vehicle-positions.pb` gains `occupancy_status` and, when the car
-//! positions are contiguous, `multi_carriage_details`. The source is `CAPACITY`
-//! on `getTrainSchedule19Rec`. Polling is off until `NJT_OCCUPANCY=on`.
+//! positions are contiguous 1..N, `multi_carriage_details` (`id` and `label`
+//! from `CAR_NO`, `carriage_sequence` from `CAR_POSITION`). Empty
+//! `vehicle.id` and `vehicle.label` are filled with `VEHICLE_NO`. The source
+//! is `CAPACITY` on `getTrainSchedule19Rec`. Polling is on by default when rail
+//! credentials are set; `NJT_OCCUPANCY=off` turns it off.
 //!
 //! The percentage thresholds and the assumption that `CAR_POSITION` 1 is the
 //! front of the train are unverified. See [`EMPTY_MAX_PERCENTAGE`] and
 //! [`CRUSHED_MIN_PERCENTAGE`].
 //!
 //! Two `CAPACITY` shapes are handled: `CAPACITY[0]` with `SECTIONS[].CARS[]`
-//! (implemented) and one entry per car (reported in issue #15, unconfirmed,
-//! read only through already-known keys). Yellow and red being rare, the join
-//! to vehicle positions, and the percentage scale are also unverified. See the
+//! (implemented, and seen on live TrainData) and one entry per car (fallback
+//! only, read through already-known keys). Section names, `CAR_REST`, and
+//! `VEHICLE_TYPE` have no GTFS-Realtime slot and are not written. See the
 //! README.
 //!
 //! # Module map
@@ -489,6 +492,14 @@ mod tests {
         let vehicle = only_vehicle(&merged);
         assert_eq!(vehicle.occupancy_status, None);
         assert_eq!(vehicle.occupancy_percentage, None);
+        assert_eq!(
+            vehicle.vehicle.as_ref().and_then(|d| d.id.as_deref()),
+            Some("3154")
+        );
+        assert_eq!(
+            vehicle.vehicle.as_ref().and_then(|d| d.label.as_deref()),
+            Some("3154")
+        );
         assert_eq!(vehicle.multi_carriage_details.len(), 2);
         assert_eq!(
             vehicle.multi_carriage_details[1].occupancy_percentage,
@@ -624,6 +635,14 @@ mod tests {
             vehicle.multi_carriage_details[1].occupancy_percentage,
             Some(40)
         );
+        assert_eq!(
+            vehicle.vehicle.as_ref().and_then(|d| d.id.as_deref()),
+            Some("3154")
+        );
+        assert_eq!(
+            vehicle.vehicle.as_ref().and_then(|d| d.label.as_deref()),
+            Some("3154")
+        );
 
         let by_label = VehiclePosition {
             vehicle: Some(VehicleDescriptor {
@@ -674,6 +693,39 @@ mod tests {
         assert!(
             super::merge_vehicle_positions(&feed("3154", occupied), &readings, &index).is_none()
         );
+    }
+
+    #[test]
+    fn merge_fills_empty_vehicle_descriptor_and_leaves_an_existing_id() {
+        let train = reading(
+            r##"{"VEHICLE_NO":"3154","CREATED_TIME":"01-Dec-2026 03:05:25 PM","CUR_CAPACITY_COLOR":"#0B6623","CUR_PERCENTAGE":"3","SECTIONS":[{"CARS":[
+                {"CAR_NO":"A","CAR_POSITION":"1","CUR_CAPACITY_COLOR":"#0B6623","CUR_PERCENTAGE":"0"},
+                {"CAR_NO":"B","CAR_POSITION":"2","CUR_CAPACITY_COLOR":"#FFD300","CUR_PERCENTAGE":"40"}
+            ]}]}"##,
+        );
+        let index = StaticIndex::default();
+        let already_identified = VehiclePosition {
+            vehicle: Some(VehicleDescriptor {
+                id: Some("kept".to_string()),
+                ..VehicleDescriptor::default()
+            }),
+            ..VehiclePosition::default()
+        };
+        let merged =
+            super::merge_vehicle_positions(&feed("3154", already_identified), &[train], &index)
+                .expect("merged");
+        let vehicle = only_vehicle(&merged);
+        assert_eq!(
+            vehicle.vehicle.as_ref().and_then(|d| d.id.as_deref()),
+            Some("kept")
+        );
+        assert_eq!(
+            vehicle.vehicle.as_ref().and_then(|d| d.label.as_deref()),
+            Some("3154")
+        );
+        assert_eq!(vehicle.multi_carriage_details.len(), 2);
+        assert_eq!(vehicle.multi_carriage_details[0].id.as_deref(), Some("A"));
+        assert_eq!(vehicle.multi_carriage_details[1].carriage_sequence, Some(2));
     }
 
     #[test]

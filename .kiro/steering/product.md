@@ -17,7 +17,7 @@ When the operator turns it on, `GET /rail/vehicle-positions.pb` gains:
 
 The source is `CAPACITY` on TrainData `getTrainSchedule19Rec`, the same station-board call the optional track-board poller already uses. The proxy does not add a new NJ Transit endpoint for this feature.
 
-Crowding is opt-in. A process that does not set `NJT_OCCUPANCY=on` does not poll for it and does not rewrite vehicle positions. That matches station-board track polling, which is also off until `NJT_TRACK_BOARDS=on`.
+Crowding and consist are on by default when rail credentials are set. `NJT_OCCUPANCY=off` (or `false` or `0`) turns polling and the vehicle-position rewrite off. Station-board track polling stays off until `NJT_TRACK_BOARDS=on`.
 
 ## What this product does not do
 

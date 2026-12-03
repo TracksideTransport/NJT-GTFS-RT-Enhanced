@@ -1,11 +1,11 @@
-//! Writes crowding onto an existing vehicle-position feed.
+//! Writes crowding and consist onto an existing vehicle-position feed.
 //!
 //! The join key is the train number. NJ Transit leaves `trip_id` empty and
 //! puts that number on the feed entity id. `vehicle.id`, `vehicle.label`, and
 //! a static trip's train number are extra keys. A reading that matches nothing
 //! is dropped. This module never inserts a [`FeedEntity`](gtfs_realtime::FeedEntity).
 
-use gtfs_realtime::{FeedMessage, VehiclePosition};
+use gtfs_realtime::{FeedMessage, VehicleDescriptor, VehiclePosition};
 use prost::Message;
 
 use crate::tracks::{same_train, StaticIndex, TripLookup};
@@ -244,7 +244,7 @@ fn indexed_train<'a>(vehicle: &VehiclePosition, lookup: &TripLookup<'a>) -> Opti
     Some(lookup.trip(trip_id)?.train.as_str())
 }
 
-/// Copies occupancy fields that the reading actually has.
+/// Copies occupancy and consist fields that the reading actually has.
 ///
 /// # Arguments
 ///
@@ -292,6 +292,67 @@ fn write_reading(vehicle: &mut VehiclePosition, reading: &TrainReading) -> bool 
                 carriage_sequence: Some(car.sequence),
             })
             .collect();
+        changed = true;
+    }
+    if fill_vehicle_descriptor(vehicle, &reading.vehicle_no) {
+        changed = true;
+    }
+    changed
+}
+
+/// Fills empty `vehicle.id` and `vehicle.label` with the official train number.
+///
+/// # Arguments
+///
+/// * `vehicle` — Vehicle to edit.
+/// * `vehicle_no` — `VEHICLE_NO` from TrainData `CAPACITY`.
+///
+/// # Returns
+///
+/// `true` when at least one empty field was written. Existing values are left
+/// as the upstream feed sent them. License plate and wheelchair fields are not
+/// set; TrainData does not provide those.
+///
+/// # Errors
+///
+/// This function does not return an error.
+///
+/// # Panics
+///
+/// This function does not panic.
+///
+/// # Examples
+///
+/// ```
+/// use gtfs_realtime::VehiclePosition;
+///
+/// assert!(VehiclePosition::default().vehicle.is_none());
+/// ```
+fn fill_vehicle_descriptor(vehicle: &mut VehiclePosition, vehicle_no: &str) -> bool {
+    let vehicle_no = vehicle_no.trim();
+    if vehicle_no.is_empty() {
+        return false;
+    }
+    let descriptor = vehicle
+        .vehicle
+        .get_or_insert_with(VehicleDescriptor::default);
+    let mut changed = false;
+    if descriptor
+        .id
+        .as_ref()
+        .map(|value| value.trim().is_empty())
+        .unwrap_or(true)
+    {
+        descriptor.id = Some(vehicle_no.to_string());
+        changed = true;
+    }
+    if descriptor
+        .label
+        .as_ref()
+        .map(|value| value.trim().is_empty())
+        .unwrap_or(true)
+    {
+        descriptor.label = Some(vehicle_no.to_string());
         changed = true;
     }
     changed

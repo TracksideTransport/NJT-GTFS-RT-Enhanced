@@ -24,11 +24,11 @@ These are recorded here, in the design, and in the code comments. They are not N
 
 ### Requirement 1: Opt-in polling
 
-**User story:** As an operator, I want crowding off until I turn it on, so a default process does not spend TrainData calls.
+**User story:** As a feed consumer, I want crowding and consist on the vehicle-position feed by default, and as an operator I want `NJT_OCCUPANCY=off` to stop those TrainData calls.
 
 #### Acceptance criteria
 
-1. WHERE `NJT_OCCUPANCY` is unset, the proxy SHALL NOT call `getTrainSchedule19Rec` for crowding and SHALL serve `/rail/vehicle-positions.pb` bytes unchanged.
+1. WHERE `NJT_OCCUPANCY` is unset and both rail credentials are set, the proxy SHALL poll TrainData `getTrainSchedule19Rec` for crowding and consist.
 2. WHEN `NJT_OCCUPANCY` is `on` and both rail credentials are set, the proxy SHALL poll TrainData `getTrainSchedule19Rec`.
 3. IF `NJT_OCCUPANCY` is `off`, or rail credentials are missing, THEN the proxy SHALL NOT poll for crowding.
 4. The proxy SHALL accept the same on/off words as `NJT_TRACK_BOARDS` (`on`, `off`, `true`, `false`, `1`, `0`) and SHALL reject any other value at startup.
@@ -146,3 +146,15 @@ These are recorded here, in the design, and in the code comments. They are not N
 6. The proxy SHALL NOT set train-level `occupancy_status` or `occupancy_percentage` for this shape, and SHALL NOT compute them from the cars.
 7. The reading's `CREATED_TIME` SHALL be the oldest among the accepted cars.
 8. TODO(#15): once a real payload shows how a passenger count relates to a percentage, add the mapping and a requirement for it. Until then no mapping SHALL be guessed.
+
+### Requirement 10: Consist fields in existing GTFS-Realtime slots
+
+**User story:** As a feed consumer, I want official car numbers, car order, and the train number on the vehicle-position entity, in the fields GTFS-Realtime already has.
+
+#### Acceptance criteria
+
+1. WHEN a reading is applied and `VehicleDescriptor.id` is missing or blank, the proxy SHALL set it to `VEHICLE_NO`.
+2. WHEN a reading is applied and `VehicleDescriptor.label` is missing or blank, the proxy SHALL set it to `VEHICLE_NO`.
+3. The proxy SHALL NOT overwrite a non-empty upstream `id` or `label`, and SHALL NOT set `license_plate` or `wheelchair_accessible`.
+4. WHEN the carriage list is present, each `CarriageDetails` SHALL use `CAR_NO` for `id` and `label` and `CAR_POSITION` for `carriage_sequence`, as in Requirement 5. The length of that list is the car count.
+5. The proxy SHALL NOT write `SECTION_POSITION`, `CAR_REST`, or `VEHICLE_TYPE`, and SHALL NOT add a GTFS-Realtime extension for them.

@@ -47,7 +47,7 @@ The poll loop is the only caller of `fetch_station_board` for crowding. When `NJ
 | --- | --- |
 | `/rail/gtfs.zip` | fares, then platform stops when tracks are on |
 | `/rail/trip-updates.pb` | `assigned_stop_id` and empty `trip_id` when tracks are on |
-| `/rail/vehicle-positions.pb` | occupancy when `NJT_OCCUPANCY=on` |
+| `/rail/vehicle-positions.pb` | occupancy and consist, unless `NJT_OCCUPANCY=off` |
 | `/rail/alerts.pb` | unchanged (advisories are on hold) |
 | `/bus/*` | unchanged |
 | `/healthz` | adds occupancy on/off, last successful board fetch, and fresh train count |
