@@ -4,6 +4,8 @@ Formerly **njt-gtfs-proxy**. A local process that turns NJ Transit's token-authe
 
 The Cargo package and binary are `njt-gtfs-rt-enhanced`. Environment variable names (`NJT_*`) are unchanged, including `NJT_PROXY_BIND` and `NJT_PROXY_ACCESS_KEY`, so existing configs keep working. The GitHub repository is [TracksideTransport/NJT-GTFS-RT-Enhanced](https://github.com/TracksideTransport/NJT-GTFS-RT-Enhanced); the previous `njt-gtfs-proxy` URL redirects there.
 
+Changes by version are in [CHANGELOG.md](CHANGELOG.md).
+
 GTFS clients only know how to GET a static zip and GTFS-Realtime protobufs. NJ Transit's rail and bus developer APIs instead require `POST` with `multipart/form-data` and a short-lived token. This process holds your credentials, caches the token, and serves the feeds.
 
 NJ Transit's data terms apply. Register at [developer.njtransit.com](https://developer.njtransit.com/registration) and use the username and password from the email they send you. Do not commit those credentials, tokens, or downloaded feeds.
@@ -277,7 +279,7 @@ docker pull ghcr.io/tracksidetransport/njt-gtfs-rt-enhanced:latest
 docker compose pull && docker compose up -d   # uses docker-compose.yml from this repo or the release
 ```
 
-Tags are `X.Y.Z`, `X.Y` and `latest` for each `vX.Y.Z` release. Pull requests build and smoke-test both platforms in the `Image` workflow without pushing. No image has been published yet; publish only with the owner's go-ahead.
+Tags are `X.Y.Z`, `X.Y` and `latest` for each `vX.Y.Z` release. For a deployment, pin `X.Y.Z` (or its digest) rather than `latest`, and read [CHANGELOG.md](CHANGELOG.md) before moving to a new version. Pull requests build and smoke-test both platforms in the `Image` workflow without pushing. No image has been published yet; publish only with the owner's go-ahead.
 
 ## gtfs-mcp
 

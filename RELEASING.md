@@ -22,8 +22,10 @@ platform digests differ. `X.Y` and `latest` move to each new release.
 ## Steps
 
 1. **Prepare.** Open a release pull request that sets `version` in the workspace `Cargo.toml`
-   (currently `0.1.0`, so the first release would be `v0.1.0`). Merge it once CI (`ci`) and the
-   image build (`Image`) are green.
+   (currently `0.1.0`, so the first release would be `v0.1.0`). In the same pull request, move
+   the `[Unreleased]` entries in [CHANGELOG.md](CHANGELOG.md) under a new `[X.Y.Z] - YYYY-MM-DD`
+   heading, dated the day you will tag, and add its compare link at the bottom. Merge it once CI
+   (`ci`) and the image build (`Image`) are green.
 2. **Tag, only with Soham's go-ahead.** From the merged `main`:
    ```bash
    git checkout main && git pull
