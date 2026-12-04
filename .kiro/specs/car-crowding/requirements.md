@@ -14,7 +14,7 @@ These are recorded here, in the design, and in the code comments. They are not N
 2. **`CAR_POSITION`.** Position 1 is the first car in the direction of travel, which is what `carriage_sequence` means. In the Secaucus sample, positions 1 and 2 sat in the `Front` section.
 3. **Seat scale.** Car percentage is about passengers divided by 133, so the number looks seat-based. GTFS-Realtime treats 100 as seated plus standing. The integer is copied through and not rescaled, so it can understate that scale.
 4. **Vehicle identity.** The exploration did not capture a live vehicle-position feed. The join follows the README: NJ Transit leaves `trip_id` empty and puts the train number on the feed entity id. `vehicle.id`, `vehicle.label`, and a static `trip_short_name` are extra keys.
-5. **Upstream occupancy.** The vehicle-position feed is not known to set occupancy. A non-empty upstream occupancy field is left as sent.
+5. **Upstream occupancy.** Since at least 3 Dec 2026 the vehicle-position feed sets a coarse `occupancy_status` on every train (`EMPTY`, `MANY_SEATS_AVAILABLE` or `NO_DATA_AVAILABLE`), with no percentage and no cars. A TrainData reading replaces that status. Upstream percentage or cars would be left as sent.
 
 6. **`CAPACITY` shape (issue #15).** Two shapes are on record. (a) Implemented: `CAPACITY[0]` is one train object with `SECTIONS[].CARS[]`. (b) Reported only, unconfirmed: `CAPACITY[]` has one entry per car, each with `CUR_PASSENGER_COUNT` and a crowding colour. Neither has a real payload in this repo.
 7. **Yellow and red.** Only green was seen, on 1 Dec 2026. Yellow and red are expected to be rare and are tested on synthetic fixtures only.
@@ -102,7 +102,7 @@ These are recorded here, in the design, and in the code comments. They are not N
 1. The proxy SHALL join `CAPACITY[0].VEHICLE_NO` to an existing vehicle entity with `tracks::same_train`. Leading zeros SHALL match.
 2. The candidate train numbers SHALL be the feed entity id, `VehicleDescriptor.id`, `VehicleDescriptor.label`, and, when the static index can resolve `TripDescriptor.trip_id`, that trip’s train number (`trip_short_name`).
 3. The proxy SHALL NOT create a feed entity. A reading with no matching vehicle SHALL be dropped.
-4. IF the vehicle already has `occupancy_status`, `occupancy_percentage`, or a non-empty `multi_carriage_details`, THEN the proxy SHALL leave that vehicle unchanged.
+4. IF the vehicle already has `occupancy_percentage` or a non-empty `multi_carriage_details`, THEN the proxy SHALL leave that vehicle unchanged. An upstream `occupancy_status` with neither of those SHALL be replaced by the reading.
 5. WHERE several stations report the same train, the proxy SHALL keep the reading with the newest `CREATED_TIME`.
 6. `CREATED_TIME` SHALL be read as America/New_York wall time. A reading older than `NJT_OCCUPANCY_MAX_AGE_SECS` (default 1200) SHALL be ignored. An unparsable timestamp SHALL be ignored.
 7. IF `NJT_OCCUPANCY_MAX_AGE_SECS` is outside 60 through 86400, THEN startup SHALL fail.
@@ -127,7 +127,7 @@ These are recorded here, in the design, and in the code comments. They are not N
 
 #### Acceptance criteria
 
-1. Unit tests SHALL cover empty `CAPACITY`, each colour, a trimmed leading space, car sorting, non-contiguous positions, a stale `CREATED_TIME`, an unmatched train, a train matched with a leading zero, and an upstream occupancy field that must be kept.
+1. Unit tests SHALL cover empty `CAPACITY`, each colour, a trimmed leading space, car sorting, non-contiguous positions, a stale `CREATED_TIME`, an unmatched train, a train matched with a leading zero, an upstream percentage or carriage list that must be kept, and an upstream status alone that the reading replaces.
 2. Tests SHALL include the synthetic yellow/red/grey fixture. That file SHALL say it is synthetic.
 3. Tests SHALL NOT perform a network call and SHALL NOT contain a portal username, password, token, or a captured NJ Transit body.
 4. `cargo fmt --all --check`, `cargo clippy --workspace --all-targets --locked -- -D warnings`, `cargo test --workspace --locked`, and the rustdoc command in `AGENTS.md` SHALL pass.

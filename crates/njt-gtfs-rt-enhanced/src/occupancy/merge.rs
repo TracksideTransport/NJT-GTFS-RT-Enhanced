@@ -24,8 +24,10 @@ use super::parse::TrainReading;
 ///
 /// `None` when `bytes` is not a feed, `readings` is empty, or no vehicle
 /// changed. `Some` is the re-encoded feed. Position, trip, stop, and timestamp
-/// fields are not modified. A vehicle that already has `occupancy_status`,
-/// `occupancy_percentage`, or `multi_carriage_details` is left as sent.
+/// fields are not modified. A vehicle that already has `occupancy_percentage`
+/// or `multi_carriage_details` is left as sent. An upstream `occupancy_status`
+/// on its own is replaced by the reading: NJ Transit's feed sends a coarse
+/// status on every train, with no percentage and no cars.
 ///
 /// # Errors
 ///
@@ -90,7 +92,7 @@ pub fn merge_vehicle_positions(
     Some(message.encode_to_vec())
 }
 
-/// Reports whether NJ Transit already filled an occupancy field.
+/// Reports whether NJ Transit already sent detailed crowding for a vehicle.
 ///
 /// # Arguments
 ///
@@ -98,8 +100,11 @@ pub fn merge_vehicle_positions(
 ///
 /// # Returns
 ///
-/// `true` when status, percentage, or carriage details are present. Those
-/// vehicles are not rewritten.
+/// `true` when `occupancy_percentage` or `multi_carriage_details` is present.
+/// Those vehicles are not rewritten. A status alone does not count: NJ Transit's
+/// vehicle feed sends a coarse `occupancy_status` on every train (seen live on
+/// 3 Dec 2026 as `EMPTY`, `MANY_SEATS_AVAILABLE` or `NO_DATA_AVAILABLE`, with no
+/// percentage and no cars), and a TrainData reading is more detailed.
 ///
 /// # Errors
 ///
@@ -120,9 +125,7 @@ pub fn merge_vehicle_positions(
 /// let _ = VehiclePosition::default();
 /// ```
 fn upstream_occupancy(vehicle: &VehiclePosition) -> bool {
-    vehicle.occupancy_status.is_some()
-        || vehicle.occupancy_percentage.is_some()
-        || !vehicle.multi_carriage_details.is_empty()
+    vehicle.occupancy_percentage.is_some() || !vehicle.multi_carriage_details.is_empty()
 }
 
 /// Finds the reading whose train number matches this vehicle.

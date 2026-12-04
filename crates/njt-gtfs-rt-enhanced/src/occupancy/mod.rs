@@ -686,12 +686,46 @@ mod tests {
                 .is_none()
         );
 
-        let occupied = VehiclePosition {
+        // NJ Transit's feed now sends a coarse status on every train, with no
+        // percentage and no cars (seen live on 3 Dec 2026). A TrainData reading
+        // replaces that status and adds the percentage and the cars.
+        let status_only = VehiclePosition {
+            occupancy_status: Some(OccupancyStatus::ManySeatsAvailable as i32),
+            ..VehiclePosition::default()
+        };
+        let merged = super::merge_vehicle_positions(&feed("3154", status_only), &readings, &index)
+            .expect("a status-only upstream vehicle takes the reading");
+        let vehicle = only_vehicle(&merged);
+        assert_eq!(
+            vehicle.occupancy_status,
+            Some(OccupancyStatus::Empty as i32)
+        );
+        assert_eq!(vehicle.occupancy_percentage, Some(3));
+        assert_eq!(vehicle.multi_carriage_details.len(), 2);
+
+        // Upstream percentage or cars are NJ Transit's own detail: left as sent.
+        let upstream_percentage = VehiclePosition {
             occupancy_status: Some(OccupancyStatus::Full as i32),
+            occupancy_percentage: Some(90),
+            ..VehiclePosition::default()
+        };
+        assert!(super::merge_vehicle_positions(
+            &feed("3154", upstream_percentage),
+            &readings,
+            &index
+        )
+        .is_none());
+        let upstream_cars = VehiclePosition {
+            multi_carriage_details: vec![gtfs_realtime::vehicle_position::CarriageDetails {
+                id: Some("Z".to_string()),
+                carriage_sequence: Some(1),
+                ..Default::default()
+            }],
             ..VehiclePosition::default()
         };
         assert!(
-            super::merge_vehicle_positions(&feed("3154", occupied), &readings, &index).is_none()
+            super::merge_vehicle_positions(&feed("3154", upstream_cars), &readings, &index)
+                .is_none()
         );
     }
 

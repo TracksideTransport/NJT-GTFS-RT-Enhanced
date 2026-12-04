@@ -9,6 +9,17 @@ as the Cargo workspace and the `vX.Y.Z` git tag. See [RELEASING.md](RELEASING.md
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-03
+
+### Fixed
+
+- **Car crowding is merged again on live trains.** NJ Transit's own vehicle feed now sends a
+  coarse `occupancy_status` on every train (`EMPTY`, `MANY_SEATS_AVAILABLE` or
+  `NO_DATA_AVAILABLE`), with no percentage and no cars. The proxy treated that status as upstream
+  occupancy and skipped every train, so `/rail/vehicle-positions.pb` had no TrainData percentage
+  and no `multi_carriage_details`. A matching TrainData reading now replaces a status that comes
+  alone. A vehicle whose upstream feed has its own percentage or cars is still left as sent.
+
 ## [0.1.0] - 2026-12-03
 
 First versioned release, and the first published container image.
@@ -77,5 +88,6 @@ First versioned release, and the first published container image.
 - One malformed fare CSV row no longer drops every fare (#9).
 - Underground fare priority, trip lookup, the fare header, and board track labels (#9).
 
-[Unreleased]: https://github.com/TracksideTransport/NJT-GTFS-RT-Enhanced/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/TracksideTransport/NJT-GTFS-RT-Enhanced/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/TracksideTransport/NJT-GTFS-RT-Enhanced/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/TracksideTransport/NJT-GTFS-RT-Enhanced/releases/tag/v0.1.0
