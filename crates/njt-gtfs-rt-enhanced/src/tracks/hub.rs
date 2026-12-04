@@ -82,7 +82,7 @@ impl TrackHub {
     /// # Examples
     ///
     /// ```
-    /// use njt_gtfs_proxy::tracks::TrackHub;
+    /// use njt_gtfs_rt_enhanced::tracks::TrackHub;
     ///
     /// let _hub = TrackHub::new(false, false, Vec::new(), std::time::Duration::from_secs(600), None, std::sync::Arc::new(njt_client::SystemClock));
     /// ```
@@ -131,7 +131,7 @@ impl TrackHub {
     /// # Examples
     ///
     /// ```
-    /// use njt_gtfs_proxy::tracks::TrackHub;
+    /// use njt_gtfs_rt_enhanced::tracks::TrackHub;
     /// use std::sync::Arc;
     ///
     /// let hub = TrackHub::new(true, false, Vec::new(), std::time::Duration::from_secs(600), None, Arc::new(njt_client::SystemClock));
@@ -164,7 +164,7 @@ impl TrackHub {
     /// # Examples
     ///
     /// ```
-    /// use njt_gtfs_proxy::tracks::TrackHub;
+    /// use njt_gtfs_rt_enhanced::tracks::TrackHub;
     /// use std::sync::Arc;
     ///
     /// let hub = TrackHub::new(true, false, Vec::new(), std::time::Duration::from_secs(600), None, Arc::new(njt_client::SystemClock));
@@ -196,7 +196,7 @@ impl TrackHub {
     /// # Examples
     ///
     /// ```
-    /// use njt_gtfs_proxy::tracks::TrackHub;
+    /// use njt_gtfs_rt_enhanced::tracks::TrackHub;
     /// use std::sync::Arc;
     ///
     /// let hub = TrackHub::new(false, false, Vec::new(), std::time::Duration::from_secs(600), None, Arc::new(njt_client::SystemClock));
@@ -230,7 +230,7 @@ impl TrackHub {
     /// # Examples
     ///
     /// ```
-    /// use njt_gtfs_proxy::tracks::TrackHub;
+    /// use njt_gtfs_rt_enhanced::tracks::TrackHub;
     /// use std::sync::Arc;
     /// use std::time::Duration;
     ///
@@ -278,7 +278,7 @@ impl TrackHub {
     /// # Examples
     ///
     /// ```
-    /// use njt_gtfs_proxy::tracks::TrackHub;
+    /// use njt_gtfs_rt_enhanced::tracks::TrackHub;
     /// use std::sync::Arc;
     /// use std::time::Duration;
     ///
@@ -313,7 +313,7 @@ impl TrackHub {
     /// # Examples
     ///
     /// ```
-    /// use njt_gtfs_proxy::tracks::TrackHub;
+    /// use njt_gtfs_rt_enhanced::tracks::TrackHub;
     /// use std::sync::Arc;
     ///
     /// let hub = TrackHub::new(true, false, Vec::new(), std::time::Duration::from_secs(600), None, Arc::new(njt_client::SystemClock));
@@ -362,7 +362,7 @@ impl TrackHub {
     /// # Examples
     ///
     /// ```
-    /// use njt_gtfs_proxy::tracks::TrackHub;
+    /// use njt_gtfs_rt_enhanced::tracks::TrackHub;
     /// use std::sync::Arc;
     ///
     /// let hub = TrackHub::new(false, false, Vec::new(), std::time::Duration::from_secs(600), None, Arc::new(njt_client::SystemClock));
@@ -407,7 +407,7 @@ impl TrackHub {
     /// # Examples
     ///
     /// ```
-    /// use njt_gtfs_proxy::tracks::TrackHub;
+    /// use njt_gtfs_rt_enhanced::tracks::TrackHub;
     /// use std::sync::Arc;
     /// use std::time::Duration;
     ///
@@ -439,7 +439,7 @@ impl TrackHub {
     /// # Examples
     ///
     /// ```
-    /// use njt_gtfs_proxy::tracks::TrackHub;
+    /// use njt_gtfs_rt_enhanced::tracks::TrackHub;
     /// use std::sync::Arc;
     /// use std::time::Duration;
     ///
@@ -471,7 +471,7 @@ impl TrackHub {
     /// # Examples
     ///
     /// ```
-    /// use njt_gtfs_proxy::tracks::TrackHub;
+    /// use njt_gtfs_rt_enhanced::tracks::TrackHub;
     /// use std::sync::Arc;
     ///
     /// let hub = TrackHub::new(true, false, Vec::new(), std::time::Duration::from_secs(600), None, Arc::new(njt_client::SystemClock));
@@ -506,7 +506,7 @@ impl TrackHub {
     /// # Examples
     ///
     /// ```
-    /// use njt_gtfs_proxy::tracks::{station, TrackHub};
+    /// use njt_gtfs_rt_enhanced::tracks::{station, TrackHub};
     /// use std::sync::Arc;
     /// use std::time::Duration;
     ///
@@ -548,7 +548,7 @@ impl TrackHub {
     /// # Examples
     ///
     /// ```
-    /// use njt_gtfs_proxy::tracks::TrackHub;
+    /// use njt_gtfs_rt_enhanced::tracks::TrackHub;
     /// use std::sync::Arc;
     ///
     /// let hub = Arc::new(TrackHub::new(true, false, Vec::new(), std::time::Duration::from_secs(600), None, Arc::new(njt_client::SystemClock)));
@@ -604,7 +604,7 @@ impl TrackHub {
     /// # Examples
     ///
     /// ```
-    /// use njt_gtfs_proxy::tracks::TrackHub;
+    /// use njt_gtfs_rt_enhanced::tracks::TrackHub;
     /// use std::sync::Arc;
     ///
     /// let hub = Arc::new(TrackHub::new(false, false, Vec::new(), std::time::Duration::from_secs(600), None, Arc::new(njt_client::SystemClock)));
@@ -642,7 +642,7 @@ impl TrackHub {
     /// has nothing cached:
     ///
     /// ```
-    /// use njt_gtfs_proxy::tracks::TrackHub;
+    /// use njt_gtfs_rt_enhanced::tracks::TrackHub;
     /// use std::sync::Arc;
     ///
     /// let hub = TrackHub::new(true, false, Vec::new(), std::time::Duration::from_secs(600), None, Arc::new(njt_client::SystemClock));
@@ -682,7 +682,7 @@ impl TrackHub {
 /// # Examples
 ///
 /// ```
-/// use njt_gtfs_proxy::tracks::board_calls_per_day;
+/// use njt_gtfs_rt_enhanced::tracks::board_calls_per_day;
 ///
 /// assert_eq!(board_calls_per_day(0, 600), 0);
 /// ```
@@ -718,7 +718,7 @@ fn board_is_fresh(fetched_at: DateTime<Utc>, now: DateTime<Utc>, ttl: Duration) 
 /// Private helper; [`TrackHub::index_ready`] shows its effect:
 ///
 /// ```
-/// use njt_gtfs_proxy::tracks::TrackHub;
+/// use njt_gtfs_rt_enhanced::tracks::TrackHub;
 /// use std::sync::Arc;
 ///
 /// let hub = TrackHub::new(true, false, Vec::new(), std::time::Duration::from_secs(600), None, Arc::new(njt_client::SystemClock));
@@ -751,7 +751,7 @@ fn read_slot(slot: &RwLock<Option<DateTime<Utc>>>) -> Option<DateTime<Utc>> {
 /// Private helper; [`TrackHub::record_load_failure`] shows its effect:
 ///
 /// ```
-/// use njt_gtfs_proxy::tracks::TrackHub;
+/// use njt_gtfs_rt_enhanced::tracks::TrackHub;
 /// use std::sync::Arc;
 /// use std::time::Duration;
 ///

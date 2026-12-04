@@ -2,8 +2,8 @@
 
 use gtfs_realtime::vehicle_position::OccupancyStatus;
 use gtfs_realtime::{FeedEntity, FeedHeader, FeedMessage, VehiclePosition};
-use njt_gtfs_proxy::occupancy::{merge_vehicle_positions, parse_capacity};
-use njt_gtfs_proxy::tracks::StaticIndex;
+use njt_gtfs_rt_enhanced::occupancy::{merge_vehicle_positions, parse_capacity};
+use njt_gtfs_rt_enhanced::tracks::StaticIndex;
 use prost::Message;
 
 const FIXTURE: &str =

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Checks the proxy's enriched rail output against the GTFS and GTFS-Realtime specs.
 #
-# Every input is SYNTHETIC: crates/njt-gtfs-proxy/tests/spec_conformance.rs
+# Every input is SYNTHETIC: crates/njt-gtfs-rt-enhanced/tests/spec_conformance.rs
 # writes a hand-made upstream zip and feeds through the proxy router against a
 # local mock. Nothing here calls NJ Transit.
 #
@@ -80,7 +80,7 @@ fetch_rt_validator
 
 echo "Writing synthetic proxy output to $out"
 rm -rf "$out"
-NJT_SPEC_OUTPUT_DIR="$out" cargo test -p njt-gtfs-proxy --test spec_conformance --locked \
+NJT_SPEC_OUTPUT_DIR="$out" cargo test -p njt-gtfs-rt-enhanced --test spec_conformance --locked \
   -- --exact writes_outputs_for_the_mobilitydata_validators
 
 status=0

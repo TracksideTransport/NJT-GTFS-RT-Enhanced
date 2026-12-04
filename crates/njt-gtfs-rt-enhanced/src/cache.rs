@@ -39,7 +39,7 @@ struct Entry {
 ///
 /// ```
 /// use njt_client::SystemClock;
-/// use njt_gtfs_proxy::FeedCache;
+/// use njt_gtfs_rt_enhanced::FeedCache;
 /// use std::sync::Arc;
 /// use std::time::Duration;
 ///
@@ -91,7 +91,7 @@ impl FeedCache {
     ///
     /// ```
     /// use njt_client::SystemClock;
-    /// use njt_gtfs_proxy::FeedCache;
+    /// use njt_gtfs_rt_enhanced::FeedCache;
     /// use std::sync::Arc;
     /// use std::time::Duration;
     ///
@@ -131,7 +131,7 @@ impl FeedCache {
     ///
     /// ```
     /// use njt_client::SystemClock;
-    /// use njt_gtfs_proxy::FeedCache;
+    /// use njt_gtfs_rt_enhanced::FeedCache;
     /// use std::sync::Arc;
     /// use std::time::Duration;
     ///
@@ -164,7 +164,7 @@ impl FeedCache {
     ///
     /// ```
     /// use njt_client::SystemClock;
-    /// use njt_gtfs_proxy::FeedCache;
+    /// use njt_gtfs_rt_enhanced::FeedCache;
     /// use std::sync::Arc;
     /// use std::time::Duration;
     ///
@@ -200,7 +200,7 @@ impl FeedCache {
     ///
     /// ```
     /// use njt_client::{ApiKind, Feed, SystemClock};
-    /// use njt_gtfs_proxy::FeedCache;
+    /// use njt_gtfs_rt_enhanced::FeedCache;
     /// use std::sync::Arc;
     /// use std::time::Duration;
     ///
@@ -262,7 +262,7 @@ impl FeedCache {
     ///
     /// ```
     /// use njt_client::SystemClock;
-    /// use njt_gtfs_proxy::FeedCache;
+    /// use njt_gtfs_rt_enhanced::FeedCache;
     /// use std::sync::Arc;
     /// use std::time::Duration;
     ///
@@ -300,7 +300,7 @@ impl FeedCache {
     ///
     /// ```
     /// use njt_client::SystemClock;
-    /// use njt_gtfs_proxy::FeedCache;
+    /// use njt_gtfs_rt_enhanced::FeedCache;
     /// use std::sync::Arc;
     /// use std::time::Duration;
     ///
@@ -339,7 +339,7 @@ impl FeedCache {
     ///
     /// ```
     /// use njt_client::{ApiKind, Feed, SystemClock};
-    /// use njt_gtfs_proxy::FeedCache;
+    /// use njt_gtfs_rt_enhanced::FeedCache;
     /// use std::sync::Arc;
     /// use std::time::Duration;
     ///
@@ -391,7 +391,7 @@ impl FeedCache {
     ///
     /// ```
     /// use njt_client::SystemClock;
-    /// use njt_gtfs_proxy::FeedCache;
+    /// use njt_gtfs_rt_enhanced::FeedCache;
     /// use std::sync::Arc;
     /// use std::time::Duration;
     ///
@@ -434,7 +434,7 @@ impl FeedCache {
 ///
 /// ```
 /// use njt_client::SystemClock;
-/// use njt_gtfs_proxy::FeedCache;
+/// use njt_gtfs_rt_enhanced::FeedCache;
 /// use std::sync::Arc;
 /// use std::time::Duration;
 ///

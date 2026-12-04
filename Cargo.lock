@@ -940,7 +940,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "njt-gtfs-proxy"
+name = "njt-gtfs-rt-enhanced"
 version = "0.1.0"
 dependencies = [
  "axum",

@@ -1,6 +1,6 @@
 # Product
 
-njt-gtfs-proxy is a local process that turns NJ Transit’s token-authenticated rail and bus GTFS calls into plain GET URLs. GTFS clients only know how to GET a static zip and three GTFS-Realtime protobufs. The proxy holds the operator’s portal credentials, caches the token, and serves the feeds.
+njt-gtfs-rt-enhanced is a local process that turns NJ Transit’s token-authenticated rail and bus GTFS calls into plain GET URLs. GTFS clients only know how to GET a static zip and three GTFS-Realtime protobufs. The proxy holds the operator’s portal credentials, caches the token, and serves the feeds.
 
 It is also the place that adds data the developer feeds do not carry. Today that is rail fares and, for rail trip updates, platform stops in the MBTA commuter-rail shape. Car-level crowding is the next addition: per-car passenger load from the station board, written onto rail vehicle positions.
 

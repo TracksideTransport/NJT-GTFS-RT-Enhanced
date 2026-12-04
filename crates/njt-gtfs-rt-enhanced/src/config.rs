@@ -96,7 +96,7 @@ const DEFAULT_OCCUPANCY_STATIONS: &[&str] = &["SE", "NP", "MP", "TR"];
 /// # Examples
 ///
 /// ```
-/// use njt_gtfs_proxy::Config;
+/// use njt_gtfs_rt_enhanced::Config;
 ///
 /// let config = Config::from_vars([("NJT_ENV", "test")]).expect("env");
 /// assert_eq!(config.environment(), "test");
@@ -131,7 +131,7 @@ impl Environment {
     /// # Examples
     ///
     /// ```
-    /// use njt_gtfs_proxy::Config;
+    /// use njt_gtfs_rt_enhanced::Config;
     ///
     /// assert!(Config::from_vars([("NJT_ENV", "staging")]).is_err());
     /// ```
@@ -164,7 +164,7 @@ impl Environment {
     /// # Examples
     ///
     /// ```
-    /// use njt_gtfs_proxy::Config;
+    /// use njt_gtfs_rt_enhanced::Config;
     ///
     /// let config = Config::from_vars(None::<(&str, &str)>).expect("defaults");
     /// assert_eq!(config.environment(), "production");
@@ -187,7 +187,7 @@ impl Environment {
 /// # Examples
 ///
 /// ```
-/// use njt_gtfs_proxy::Config;
+/// use njt_gtfs_rt_enhanced::Config;
 ///
 /// let err = Config::from_vars([("NJT_RAIL_USERNAME", "username")]).expect_err("partial");
 /// let text = err.to_string();
@@ -222,7 +222,7 @@ impl ConfigError {
     /// # Examples
     ///
     /// ```
-    /// use njt_gtfs_proxy::Config;
+    /// use njt_gtfs_rt_enhanced::Config;
     ///
     /// let err = Config::from_vars([("NJT_PROXY_BIND", "not-an-address")]).expect_err("bind");
     /// assert!(err.to_string().contains("NJT_PROXY_BIND"));
@@ -256,7 +256,7 @@ impl std::fmt::Display for ConfigError {
     /// # Examples
     ///
     /// ```
-    /// use njt_gtfs_proxy::Config;
+    /// use njt_gtfs_rt_enhanced::Config;
     ///
     /// let err = Config::from_vars([("NJT_RT_TTL_SECS", "soon")]).expect_err("ttl");
     /// assert!(err.to_string().contains("NJT_RT_TTL_SECS"));
@@ -298,7 +298,7 @@ impl std::fmt::Debug for Credentials {
     /// # Examples
     ///
     /// ```
-    /// use njt_gtfs_proxy::Config;
+    /// use njt_gtfs_rt_enhanced::Config;
     ///
     /// let config = Config::from_vars([
     ///     ("NJT_RAIL_USERNAME", "portal-user"),
@@ -325,7 +325,7 @@ impl std::fmt::Debug for Credentials {
 /// # Examples
 ///
 /// ```
-/// use njt_gtfs_proxy::Config;
+/// use njt_gtfs_rt_enhanced::Config;
 ///
 /// let config = Config::from_vars([
 ///     ("NJT_ENV", "test"),
@@ -401,10 +401,10 @@ impl Config {
     /// # Examples
     ///
     /// ```no_run
-    /// use njt_gtfs_proxy::Config;
+    /// use njt_gtfs_rt_enhanced::Config;
     ///
     /// let _config = Config::from_env()?;
-    /// # Ok::<(), njt_gtfs_proxy::ConfigError>(())
+    /// # Ok::<(), njt_gtfs_rt_enhanced::ConfigError>(())
     /// ```
     pub fn from_env() -> Result<Self, ConfigError> {
         Self::from_vars(std::env::vars())
@@ -434,7 +434,7 @@ impl Config {
     /// # Examples
     ///
     /// ```
-    /// use njt_gtfs_proxy::Config;
+    /// use njt_gtfs_rt_enhanced::Config;
     ///
     /// let config = Config::from_vars([
     ///     ("NJT_BUS_USERNAME", "username"),
@@ -565,7 +565,7 @@ impl Config {
     /// # Examples
     ///
     /// ```
-    /// use njt_gtfs_proxy::Config;
+    /// use njt_gtfs_rt_enhanced::Config;
     ///
     /// let config = Config::from_vars(None::<(&str, &str)>).expect("defaults");
     /// assert_eq!(config.environment(), "production");
@@ -598,7 +598,7 @@ impl Config {
     /// # Examples
     ///
     /// ```
-    /// use njt_gtfs_proxy::Config;
+    /// use njt_gtfs_rt_enhanced::Config;
     ///
     /// let config = Config::from_vars([("NJT_PROXY_BIND", "127.0.0.1:9090")]).expect("bind");
     /// assert_eq!(config.bind().port(), 9090);
@@ -628,7 +628,7 @@ impl Config {
     /// # Examples
     ///
     /// ```
-    /// use njt_gtfs_proxy::Config;
+    /// use njt_gtfs_rt_enhanced::Config;
     ///
     /// let config = Config::from_vars(None::<(&str, &str)>).expect("empty");
     /// assert!(!config.rail_enabled());
@@ -658,7 +658,7 @@ impl Config {
     /// # Examples
     ///
     /// ```
-    /// use njt_gtfs_proxy::Config;
+    /// use njt_gtfs_rt_enhanced::Config;
     ///
     /// let config = Config::from_vars(None::<(&str, &str)>).expect("empty");
     /// assert!(!config.bus_enabled());
@@ -688,7 +688,7 @@ impl Config {
     /// # Examples
     ///
     /// ```
-    /// use njt_gtfs_proxy::Config;
+    /// use njt_gtfs_rt_enhanced::Config;
     ///
     /// let config = Config::from_vars([("NJT_PROXY_ACCESS_KEY", "placeholder")]).expect("key");
     /// assert!(config.access_key_required());
@@ -718,7 +718,7 @@ impl Config {
     /// # Examples
     ///
     /// ```
-    /// use njt_gtfs_proxy::Config;
+    /// use njt_gtfs_rt_enhanced::Config;
     ///
     /// let config = Config::from_vars(None::<(&str, &str)>).expect("defaults");
     /// assert!(config.tracks_enabled());
@@ -750,7 +750,7 @@ impl Config {
     /// # Examples
     ///
     /// ```
-    /// use njt_gtfs_proxy::Config;
+    /// use njt_gtfs_rt_enhanced::Config;
     ///
     /// let config = Config::from_vars([("NJT_TRACK_BOARDS", "on")]).expect("boards");
     /// assert!(config.track_boards_enabled());
@@ -781,7 +781,7 @@ impl Config {
     /// # Examples
     ///
     /// ```
-    /// use njt_gtfs_proxy::Config;
+    /// use njt_gtfs_rt_enhanced::Config;
     ///
     /// let config = Config::from_vars(None::<(&str, &str)>).expect("defaults");
     /// assert!(config.occupancy_enabled());
@@ -821,7 +821,7 @@ impl Config {
     /// # Examples
     ///
     /// ```
-    /// use njt_gtfs_proxy::Config;
+    /// use njt_gtfs_rt_enhanced::Config;
     ///
     /// let config = Config::from_vars([
     ///     ("NJT_RAIL_USERNAME", "username"),
@@ -857,7 +857,7 @@ impl Config {
     /// ```
     /// use chrono::{TimeZone, Utc};
     /// use njt_client::ManualClock;
-    /// use njt_gtfs_proxy::Config;
+    /// use njt_gtfs_rt_enhanced::Config;
     /// use std::sync::Arc;
     ///
     /// let config = Config::from_vars([
@@ -896,7 +896,7 @@ impl Config {
     /// # Examples
     ///
     /// ```
-    /// use njt_gtfs_proxy::Config;
+    /// use njt_gtfs_rt_enhanced::Config;
     ///
     /// let _router = Config::from_vars(None::<(&str, &str)>)
     ///     .expect("config")
@@ -985,7 +985,7 @@ impl Config {
     /// # Examples
     ///
     /// ```
-    /// use njt_gtfs_proxy::Config;
+    /// use njt_gtfs_rt_enhanced::Config;
     ///
     /// let config = Config::from_vars([
     ///     ("NJT_ENV", "test"),
@@ -1042,7 +1042,7 @@ impl Config {
 /// # Examples
 ///
 /// ```
-/// use njt_gtfs_proxy::Config;
+/// use njt_gtfs_rt_enhanced::Config;
 ///
 /// let config = Config::from_vars([("UNRELATED_SECRET", "do-not-keep")]).expect("ignored");
 /// assert!(!config.rail_enabled());
@@ -1104,7 +1104,7 @@ pub(crate) struct Opened {
 /// # Examples
 ///
 /// ```
-/// use njt_gtfs_proxy::Config;
+/// use njt_gtfs_rt_enhanced::Config;
 ///
 /// let config = Config::from_vars(None::<(&str, &str)>).expect("default bind");
 /// assert_eq!(config.bind().to_string(), "127.0.0.1:8080");
@@ -1143,7 +1143,7 @@ fn parse_bind(raw: Option<&str>) -> Result<SocketAddr, ConfigError> {
 /// # Examples
 ///
 /// ```
-/// use njt_gtfs_proxy::Config;
+/// use njt_gtfs_rt_enhanced::Config;
 ///
 /// let err = Config::from_vars([("NJT_BUS_PASSWORD", "password")]).expect_err("partial");
 /// assert!(err.to_string().contains("NJT_BUS_USERNAME"));
@@ -1199,7 +1199,7 @@ fn credential_pair(
 /// # Examples
 ///
 /// ```
-/// use njt_gtfs_proxy::Config;
+/// use njt_gtfs_rt_enhanced::Config;
 ///
 /// let err = Config::from_vars([("NJT_RAIL_BASE_URL", "ftp://example.com")]).expect_err("scheme");
 /// assert!(err.to_string().contains("NJT_RAIL_BASE_URL"));
@@ -1237,7 +1237,7 @@ fn optional_base(raw: Option<&str>, name: &str) -> Result<Option<String>, Config
 /// # Examples
 ///
 /// ```
-/// use njt_gtfs_proxy::Config;
+/// use njt_gtfs_rt_enhanced::Config;
 ///
 /// let config = Config::from_vars([("NJT_RT_TTL_SECS", "0")]).expect("ttl");
 /// let _router = config.router().expect("router");
@@ -1285,7 +1285,7 @@ fn parse_ttl(
 /// # Examples
 ///
 /// ```
-/// use njt_gtfs_proxy::Config;
+/// use njt_gtfs_rt_enhanced::Config;
 ///
 /// assert!(Config::from_vars([("NJT_TRACKS", "off")])
 ///     .expect("off")
@@ -1325,7 +1325,7 @@ fn parse_switch(raw: Option<&str>, name: &str, default: bool) -> Result<bool, Co
 /// # Examples
 ///
 /// ```
-/// use njt_gtfs_proxy::Config;
+/// use njt_gtfs_rt_enhanced::Config;
 ///
 /// assert!(Config::from_vars([("NJT_TRACK_STATIONS", "NOPE")]).is_err());
 /// assert!(Config::from_vars([("NJT_TRACK_STATIONS", " , ")]).is_err());
@@ -1366,7 +1366,7 @@ fn parse_stations(raw: Option<&str>) -> Result<Vec<&'static crate::tracks::Stati
 /// # Examples
 ///
 /// ```
-/// use njt_gtfs_proxy::Config;
+/// use njt_gtfs_rt_enhanced::Config;
 ///
 /// let config = Config::from_vars([("NJT_TRACK_POLL_SECS", "600")]).expect("poll");
 /// assert!(!config.track_boards_enabled());
@@ -1408,7 +1408,7 @@ fn parse_track_poll(raw: Option<&str>) -> Result<Duration, ConfigError> {
 /// # Examples
 ///
 /// ```
-/// use njt_gtfs_proxy::Config;
+/// use njt_gtfs_rt_enhanced::Config;
 ///
 /// assert!(Config::from_vars([("NJT_OCCUPANCY_STATIONS", "SE,NP")]).is_ok());
 /// assert!(Config::from_vars([("NJT_OCCUPANCY_STATIONS", ",")]).is_err());
@@ -1457,7 +1457,7 @@ fn parse_occupancy_stations(
 /// # Examples
 ///
 /// ```
-/// use njt_gtfs_proxy::Config;
+/// use njt_gtfs_rt_enhanced::Config;
 ///
 /// assert!(Config::from_vars([("NJT_OCCUPANCY_POLL_SECS", "180")]).is_ok());
 /// assert!(Config::from_vars([("NJT_OCCUPANCY_MAX_AGE_SECS", "86401")]).is_err());

@@ -82,7 +82,7 @@ impl FareStateMemo {
     /// Crate-private. The header it fills is public:
     ///
     /// ```
-    /// use njt_gtfs_proxy::fares::{FARE_HEADER, FARE_HEADER_PASSTHROUGH};
+    /// use njt_gtfs_rt_enhanced::fares::{FARE_HEADER, FARE_HEADER_PASSTHROUGH};
     ///
     /// assert_eq!(FARE_HEADER, "x-njt-fares");
     /// assert_eq!(FARE_HEADER_PASSTHROUGH, "passthrough");
@@ -148,7 +148,7 @@ struct HealthBody {
 /// # Examples
 ///
 /// ```
-/// use njt_gtfs_proxy::Config;
+/// use njt_gtfs_rt_enhanced::Config;
 ///
 /// let config = Config::from_vars([
 ///     ("NJT_RAIL_USERNAME", "username"),
@@ -193,7 +193,7 @@ pub(crate) fn router_from_state(state: AppState) -> Router {
 /// # Examples
 ///
 /// ```
-/// use njt_gtfs_proxy::Config;
+/// use njt_gtfs_rt_enhanced::Config;
 ///
 /// let _router = Config::from_vars(None::<(&str, &str)>)
 ///     .expect("config")
@@ -235,7 +235,7 @@ async fn healthz(State(state): State<AppState>) -> Json<HealthBody> {
 /// # Examples
 ///
 /// ```
-/// use njt_gtfs_proxy::Config;
+/// use njt_gtfs_rt_enhanced::Config;
 ///
 /// let _ = Config::from_vars([
 ///     ("NJT_RAIL_USERNAME", "username"),
@@ -272,7 +272,7 @@ async fn rail_gtfs(State(state): State<AppState>, headers: HeaderMap) -> Respons
 /// See [`rail_gtfs`].
 ///
 /// ```
-/// use njt_gtfs_proxy::ACCESS_KEY_HEADER;
+/// use njt_gtfs_rt_enhanced::ACCESS_KEY_HEADER;
 ///
 /// assert_eq!(ACCESS_KEY_HEADER, "x-njt-proxy-key");
 /// ```
@@ -302,7 +302,7 @@ async fn rail_trips(State(state): State<AppState>, headers: HeaderMap) -> Respon
 /// # Examples
 ///
 /// ```
-/// use njt_gtfs_proxy::ACCESS_KEY_HEADER;
+/// use njt_gtfs_rt_enhanced::ACCESS_KEY_HEADER;
 ///
 /// assert_eq!(ACCESS_KEY_HEADER, "x-njt-proxy-key");
 /// ```
@@ -332,7 +332,7 @@ async fn rail_vehicles(State(state): State<AppState>, headers: HeaderMap) -> Res
 /// # Examples
 ///
 /// ```
-/// use njt_gtfs_proxy::ACCESS_KEY_HEADER;
+/// use njt_gtfs_rt_enhanced::ACCESS_KEY_HEADER;
 ///
 /// assert_eq!(ACCESS_KEY_HEADER, "x-njt-proxy-key");
 /// ```
@@ -362,7 +362,7 @@ async fn rail_alerts(State(state): State<AppState>, headers: HeaderMap) -> Respo
 /// # Examples
 ///
 /// ```
-/// use njt_gtfs_proxy::Config;
+/// use njt_gtfs_rt_enhanced::Config;
 ///
 /// let config = Config::from_vars([
 ///     ("NJT_BUS_USERNAME", "username"),
@@ -397,7 +397,7 @@ async fn bus_gtfs(State(state): State<AppState>, headers: HeaderMap) -> Response
 /// # Examples
 ///
 /// ```
-/// use njt_gtfs_proxy::ACCESS_KEY_HEADER;
+/// use njt_gtfs_rt_enhanced::ACCESS_KEY_HEADER;
 ///
 /// assert_eq!(ACCESS_KEY_HEADER, "x-njt-proxy-key");
 /// ```
@@ -427,7 +427,7 @@ async fn bus_trips(State(state): State<AppState>, headers: HeaderMap) -> Respons
 /// # Examples
 ///
 /// ```
-/// use njt_gtfs_proxy::ACCESS_KEY_HEADER;
+/// use njt_gtfs_rt_enhanced::ACCESS_KEY_HEADER;
 ///
 /// assert_eq!(ACCESS_KEY_HEADER, "x-njt-proxy-key");
 /// ```
@@ -460,7 +460,7 @@ async fn bus_vehicles(State(state): State<AppState>, headers: HeaderMap) -> Resp
 /// # Examples
 ///
 /// ```
-/// use njt_gtfs_proxy::ACCESS_KEY_HEADER;
+/// use njt_gtfs_rt_enhanced::ACCESS_KEY_HEADER;
 ///
 /// assert_eq!(ACCESS_KEY_HEADER, "x-njt-proxy-key");
 /// ```
@@ -663,7 +663,7 @@ async fn prepare_trips(
 /// # Examples
 ///
 /// ```
-/// use njt_gtfs_proxy::occupancy::{OCCUPANCY_ADDED, OCCUPANCY_PASSTHROUGH};
+/// use njt_gtfs_rt_enhanced::occupancy::{OCCUPANCY_ADDED, OCCUPANCY_PASSTHROUGH};
 ///
 /// assert_eq!(OCCUPANCY_ADDED, "added");
 /// assert_eq!(OCCUPANCY_PASSTHROUGH, "passthrough");
@@ -711,7 +711,7 @@ fn prepare_vehicles(
 /// # Examples
 ///
 /// ```
-/// use njt_gtfs_proxy::Config;
+/// use njt_gtfs_rt_enhanced::Config;
 ///
 /// let config = Config::from_vars(None::<(&str, &str)>).expect("empty");
 /// assert!(!config.rail_enabled());
@@ -848,7 +848,7 @@ fn feed_response(
 /// # Examples
 ///
 /// ```
-/// use njt_gtfs_proxy::fares::FARE_HEADER;
+/// use njt_gtfs_rt_enhanced::fares::FARE_HEADER;
 ///
 /// assert_eq!(FARE_HEADER, "x-njt-fares");
 /// ```
@@ -890,7 +890,7 @@ async fn finish_rail_static_blocking(tracks: Arc<TrackHub>, body: bytes::Bytes) 
 /// # Examples
 ///
 /// ```
-/// use njt_gtfs_proxy::fares::FARE_HEADER;
+/// use njt_gtfs_rt_enhanced::fares::FARE_HEADER;
 ///
 /// assert_eq!(FARE_HEADER, "x-njt-fares");
 /// ```
@@ -932,7 +932,7 @@ fn finish_rail_static(tracks: &TrackHub, body: bytes::Bytes) -> bytes::Bytes {
 /// # Examples
 ///
 /// ```
-/// use njt_gtfs_proxy::fares::FARE_HEADER;
+/// use njt_gtfs_rt_enhanced::fares::FARE_HEADER;
 ///
 /// assert_eq!(FARE_HEADER, "x-njt-fares");
 /// ```

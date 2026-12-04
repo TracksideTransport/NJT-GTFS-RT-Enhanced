@@ -52,4 +52,4 @@ Use the **car** colour and percentage. On train 1625 the Middle section was labe
 
 ## Fixture
 
-[`docs/fixtures/synthetic-colour-observed-ranges.json`](fixtures/synthetic-colour-observed-ranges.json) is synthetic. It is not a raw capture. Tests in `crates/njt-gtfs-proxy/tests/occupancy_colour_thresholds.rs` lock the mappings above. `CAR_POSITION` in that fixture is contiguous so the carriage list is kept; see the gapped-position note for live gaps.
+[`docs/fixtures/synthetic-colour-observed-ranges.json`](fixtures/synthetic-colour-observed-ranges.json) is synthetic. It is not a raw capture. Tests in `crates/njt-gtfs-rt-enhanced/tests/occupancy_colour_thresholds.rs` lock the mappings above. `CAR_POSITION` in that fixture is contiguous so the carriage list is kept; see the gapped-position note for live gaps.

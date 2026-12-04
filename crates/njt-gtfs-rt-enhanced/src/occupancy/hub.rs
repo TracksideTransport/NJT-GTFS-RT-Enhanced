@@ -84,7 +84,7 @@ impl OccupancyHub {
     /// # Examples
     ///
     /// ```
-    /// use njt_gtfs_proxy::occupancy::OccupancyHub;
+    /// use njt_gtfs_rt_enhanced::occupancy::OccupancyHub;
     /// use std::sync::Arc;
     /// use std::time::Duration;
     ///
@@ -141,7 +141,7 @@ impl OccupancyHub {
     /// # Examples
     ///
     /// ```
-    /// use njt_gtfs_proxy::occupancy::OccupancyHub;
+    /// use njt_gtfs_rt_enhanced::occupancy::OccupancyHub;
     /// use std::sync::Arc;
     /// use std::time::Duration;
     ///
@@ -181,7 +181,7 @@ impl OccupancyHub {
     /// # Examples
     ///
     /// ```
-    /// use njt_gtfs_proxy::occupancy::OccupancyHub;
+    /// use njt_gtfs_rt_enhanced::occupancy::OccupancyHub;
     /// use std::sync::Arc;
     /// use std::time::Duration;
     ///
@@ -229,7 +229,7 @@ impl OccupancyHub {
     /// # Examples
     ///
     /// ```
-    /// use njt_gtfs_proxy::occupancy::OccupancyHub;
+    /// use njt_gtfs_rt_enhanced::occupancy::OccupancyHub;
     /// use std::sync::Arc;
     /// use std::time::Duration;
     ///
@@ -279,7 +279,7 @@ impl OccupancyHub {
     /// # Examples
     ///
     /// ```
-    /// use njt_gtfs_proxy::occupancy::OccupancyHub;
+    /// use njt_gtfs_rt_enhanced::occupancy::OccupancyHub;
     /// use std::sync::Arc;
     /// use std::time::Duration;
     ///
@@ -318,7 +318,7 @@ impl OccupancyHub {
     /// # Examples
     ///
     /// ```
-    /// use njt_gtfs_proxy::occupancy::OccupancyHub;
+    /// use njt_gtfs_rt_enhanced::occupancy::OccupancyHub;
     /// use std::sync::Arc;
     /// use std::time::Duration;
     ///
@@ -361,8 +361,8 @@ impl OccupancyHub {
     /// # Examples
     ///
     /// ```
-    /// use njt_gtfs_proxy::occupancy::OccupancyHub;
-    /// use njt_gtfs_proxy::tracks::StaticIndex;
+    /// use njt_gtfs_rt_enhanced::occupancy::OccupancyHub;
+    /// use njt_gtfs_rt_enhanced::tracks::StaticIndex;
     /// use std::sync::Arc;
     /// use std::time::Duration;
     ///
@@ -404,8 +404,8 @@ impl OccupancyHub {
     /// # Examples
     ///
     /// ```
-    /// use njt_gtfs_proxy::occupancy::OccupancyHub;
-    /// use njt_gtfs_proxy::tracks::TrackHub;
+    /// use njt_gtfs_rt_enhanced::occupancy::OccupancyHub;
+    /// use njt_gtfs_rt_enhanced::tracks::TrackHub;
     /// use std::sync::Arc;
     /// use std::time::Duration;
     ///
@@ -473,8 +473,8 @@ impl OccupancyHub {
     /// # Examples
     ///
     /// ```
-    /// use njt_gtfs_proxy::occupancy::OccupancyHub;
-    /// use njt_gtfs_proxy::tracks::TrackHub;
+    /// use njt_gtfs_rt_enhanced::occupancy::OccupancyHub;
+    /// use njt_gtfs_rt_enhanced::tracks::TrackHub;
     /// use std::sync::Arc;
     /// use std::time::Duration;
     ///
@@ -532,7 +532,7 @@ impl OccupancyHub {
 /// # Examples
 ///
 /// ```
-/// use njt_gtfs_proxy::tracks::station;
+/// use njt_gtfs_rt_enhanced::tracks::station;
 ///
 /// assert!(station("SE").is_some());
 /// assert!(station("NY").is_some());
@@ -600,7 +600,7 @@ pub(crate) fn plan_slots(
 /// # Examples
 ///
 /// ```
-/// use njt_gtfs_proxy::occupancy::OccupancyHub;
+/// use njt_gtfs_rt_enhanced::occupancy::OccupancyHub;
 /// use std::sync::Arc;
 /// use std::time::Duration;
 ///
@@ -686,7 +686,7 @@ impl BoardFetcher for Client {
 /// # Examples
 ///
 /// ```
-/// use njt_gtfs_proxy::occupancy::OccupancyHub;
+/// use njt_gtfs_rt_enhanced::occupancy::OccupancyHub;
 /// use std::sync::Arc;
 /// use std::time::Duration;
 ///
@@ -816,7 +816,7 @@ fn earliest(due: &[tokio::time::Instant]) -> Option<usize> {
 /// # Examples
 ///
 /// ```
-/// use njt_gtfs_proxy::tracks::same_train;
+/// use njt_gtfs_rt_enhanced::tracks::same_train;
 ///
 /// assert!(same_train("0510", "510"));
 /// ```
@@ -859,7 +859,7 @@ fn upsert_newer(readings: &mut Vec<TrainReading>, reading: TrainReading) {
 /// # Examples
 ///
 /// ```
-/// use njt_gtfs_proxy::occupancy::EMPTY_MAX_PERCENTAGE;
+/// use njt_gtfs_rt_enhanced::occupancy::EMPTY_MAX_PERCENTAGE;
 ///
 /// assert_eq!(EMPTY_MAX_PERCENTAGE, 5);
 /// ```

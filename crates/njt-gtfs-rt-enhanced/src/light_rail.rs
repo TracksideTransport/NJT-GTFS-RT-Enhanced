@@ -9,7 +9,7 @@
 //! # Examples
 //!
 //! ```
-//! use njt_gtfs_proxy::light_rail::NETWORK_ID;
+//! use njt_gtfs_rt_enhanced::light_rail::NETWORK_ID;
 //!
 //! assert_eq!(NETWORK_ID, "njt_light_rail");
 //! ```
@@ -110,7 +110,7 @@ pub(crate) struct Contribution {
 /// # Examples
 ///
 /// ```
-/// use njt_gtfs_proxy::light_rail::is_underground;
+/// use njt_gtfs_rt_enhanced::light_rail::is_underground;
 ///
 /// assert!(is_underground("PENN STATION LIGHT RAIL DEPARTURE"));
 /// ```
@@ -479,7 +479,7 @@ fn stops_for_systems(
 /// # Examples
 ///
 /// ```
-/// use njt_gtfs_proxy::light_rail::is_underground;
+/// use njt_gtfs_rt_enhanced::light_rail::is_underground;
 ///
 /// assert!(is_underground("MILITARY PARK LIGHT RAIL STATION"));
 /// assert!(!is_underground("NEWARK PENN STATION"));
@@ -517,7 +517,7 @@ pub fn is_underground(name: &str) -> bool {
 /// Private helper. Each listed kind with an amount becomes a product row:
 ///
 /// ```
-/// use njt_gtfs_proxy::light_rail::NETWORK_ID;
+/// use njt_gtfs_rt_enhanced::light_rail::NETWORK_ID;
 ///
 /// assert_eq!(NETWORK_ID, "njt_light_rail");
 /// ```
@@ -628,7 +628,7 @@ fn product_kinds(system: &System) -> Vec<(String, String, &'static str, &'static
 /// [`contribute`]:
 ///
 /// ```
-/// use njt_gtfs_proxy::light_rail::is_underground;
+/// use njt_gtfs_rt_enhanced::light_rail::is_underground;
 ///
 /// assert!(is_underground("WARREN STREET LIGHT RAIL STATION"));
 /// ```
@@ -712,7 +712,7 @@ fn push_products(
 /// Private helper. Those stops are also underground:
 ///
 /// ```
-/// use njt_gtfs_proxy::light_rail::is_underground;
+/// use njt_gtfs_rt_enhanced::light_rail::is_underground;
 ///
 /// assert!(is_underground("PENN STATION LIGHT RAIL ARRIVAL"));
 /// ```
@@ -744,7 +744,7 @@ fn is_penn_light_rail(name: &str) -> bool {
 /// Private helper. See [`contribute`] for where the area is written:
 ///
 /// ```
-/// use njt_gtfs_proxy::light_rail::NETWORK_ID;
+/// use njt_gtfs_rt_enhanced::light_rail::NETWORK_ID;
 ///
 /// assert_eq!(NETWORK_ID, "njt_light_rail");
 /// ```

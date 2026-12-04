@@ -33,7 +33,7 @@
 //! # Examples
 //!
 //! ```text
-//! NJT_SPEC_OUTPUT_DIR=target/spec cargo test -p njt-gtfs-proxy --test spec_conformance --locked
+//! NJT_SPEC_OUTPUT_DIR=target/spec cargo test -p njt-gtfs-rt-enhanced --test spec_conformance --locked
 //! scripts/validate_spec.sh
 //! ```
 
@@ -56,9 +56,9 @@ use gtfs_realtime::{
 };
 use http_body_util::BodyExt;
 use njt_client::ManualClock;
-use njt_gtfs_proxy::occupancy::{merge_vehicle_positions, parse_capacity};
-use njt_gtfs_proxy::tracks::StaticIndex;
-use njt_gtfs_proxy::Config;
+use njt_gtfs_rt_enhanced::occupancy::{merge_vehicle_positions, parse_capacity};
+use njt_gtfs_rt_enhanced::tracks::StaticIndex;
+use njt_gtfs_rt_enhanced::Config;
 use prost::Message;
 use tower::ServiceExt;
 use wiremock::matchers::{method, path};

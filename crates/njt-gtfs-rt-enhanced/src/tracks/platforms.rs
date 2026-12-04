@@ -48,7 +48,7 @@ pub struct Injection {
 /// # Examples
 ///
 /// ```
-/// use njt_gtfs_proxy::tracks::{inject_platforms, station};
+/// use njt_gtfs_rt_enhanced::tracks::{inject_platforms, station};
 ///
 /// assert!(inject_platforms(b"not-a-zip", &[station("NY").unwrap()]).is_err());
 /// ```
@@ -96,7 +96,7 @@ struct RewrittenStops {
 /// # Examples
 ///
 /// ```
-/// use njt_gtfs_proxy::tracks::inject_platforms;
+/// use njt_gtfs_rt_enhanced::tracks::inject_platforms;
 ///
 /// assert!(inject_platforms(b"PK", &[]).is_err());
 /// ```
@@ -255,7 +255,7 @@ fn rewrite_stops(raw: &[u8], stations: &[&Station]) -> Result<RewrittenStops, St
 /// # Examples
 ///
 /// ```
-/// use njt_gtfs_proxy::tracks::station;
+/// use njt_gtfs_rt_enhanced::tracks::station;
 ///
 /// assert_eq!(station("HB").unwrap().stop_id, "63");
 /// ```
@@ -308,7 +308,7 @@ fn find_station_row(
 /// # Examples
 ///
 /// ```
-/// use njt_gtfs_proxy::tracks::parent_stop_id;
+/// use njt_gtfs_rt_enhanced::tracks::parent_stop_id;
 ///
 /// assert!(parent_stop_id("105").ends_with(":station"));
 /// ```
@@ -364,7 +364,7 @@ fn station_row(headers: &[String], template: &[String], parent_id: &str) -> Vec<
 /// # Examples
 ///
 /// ```
-/// use njt_gtfs_proxy::tracks::platform_stop_id;
+/// use njt_gtfs_rt_enhanced::tracks::platform_stop_id;
 ///
 /// assert_eq!(platform_stop_id("63", "1"), "63:track:1");
 /// ```
@@ -404,7 +404,7 @@ fn copy_kept(headers: &[String], template: &[String], keep: &[&str]) -> Vec<Stri
 /// # Examples
 ///
 /// ```
-/// use njt_gtfs_proxy::tracks::default_codes;
+/// use njt_gtfs_rt_enhanced::tracks::default_codes;
 ///
 /// assert!(default_codes().contains(&"NY"));
 /// ```
@@ -434,7 +434,7 @@ fn column_optional(headers: &[String], name: &str) -> Option<usize> {
 /// # Examples
 ///
 /// ```
-/// use njt_gtfs_proxy::tracks::inject_platforms;
+/// use njt_gtfs_rt_enhanced::tracks::inject_platforms;
 ///
 /// assert!(inject_platforms(&[], &[]).is_err());
 /// ```
@@ -489,7 +489,7 @@ fn replace_stops(zip: &[u8], stops: &[u8]) -> Result<Vec<u8>, String> {
 /// # Examples
 ///
 /// ```
-/// use njt_gtfs_proxy::tracks::inject_platforms;
+/// use njt_gtfs_rt_enhanced::tracks::inject_platforms;
 ///
 /// assert!(inject_platforms(b"nope", &[]).is_err());
 /// ```
@@ -525,7 +525,7 @@ fn read_entry(zip: &[u8], name: &str) -> Result<Vec<u8>, String> {
 /// # Examples
 ///
 /// ```
-/// use njt_gtfs_proxy::tracks::STATIONS;
+/// use njt_gtfs_rt_enhanced::tracks::STATIONS;
 ///
 /// assert_eq!(STATIONS.len(), 10);
 /// ```

@@ -54,7 +54,7 @@ impl StaticIndex {
     /// # Examples
     ///
     /// ```
-    /// use njt_gtfs_proxy::tracks::StaticIndex;
+    /// use njt_gtfs_rt_enhanced::tracks::StaticIndex;
     ///
     /// assert!(StaticIndex::from_zip(b"not-a-zip").is_err());
     /// ```
@@ -93,7 +93,7 @@ impl StaticIndex {
     /// # Examples
     ///
     /// ```
-    /// use njt_gtfs_proxy::tracks::{ScheduledTrip, StaticIndex};
+    /// use njt_gtfs_rt_enhanced::tracks::{ScheduledTrip, StaticIndex};
     ///
     /// let index = StaticIndex {
     ///     trips: vec![ScheduledTrip {
@@ -140,7 +140,7 @@ impl StaticIndex {
     /// [`TripLookup::trip_for_train`]:
     ///
     /// ```
-    /// use njt_gtfs_proxy::tracks::StaticIndex;
+    /// use njt_gtfs_rt_enhanced::tracks::StaticIndex;
     ///
     /// assert_eq!(StaticIndex::default().trip_for_train("3846", None), None);
     /// ```
@@ -203,7 +203,7 @@ impl<'a> TripLookup<'a> {
     /// # Examples
     ///
     /// ```
-    /// use njt_gtfs_proxy::tracks::{StaticIndex, TripLookup};
+    /// use njt_gtfs_rt_enhanced::tracks::{StaticIndex, TripLookup};
     ///
     /// let index = StaticIndex::default();
     /// assert!(TripLookup::new(&index).trip("9").is_none());
@@ -245,7 +245,7 @@ impl<'a> TripLookup<'a> {
     /// # Examples
     ///
     /// ```
-    /// use njt_gtfs_proxy::tracks::{ScheduledTrip, StaticIndex, TripLookup};
+    /// use njt_gtfs_rt_enhanced::tracks::{ScheduledTrip, StaticIndex, TripLookup};
     ///
     /// let index = StaticIndex {
     ///     trips: vec![ScheduledTrip {
@@ -283,7 +283,7 @@ impl<'a> TripLookup<'a> {
     /// # Examples
     ///
     /// ```
-    /// use njt_gtfs_proxy::tracks::{ScheduledTrip, StaticIndex, TripLookup};
+    /// use njt_gtfs_rt_enhanced::tracks::{ScheduledTrip, StaticIndex, TripLookup};
     ///
     /// let index = StaticIndex {
     ///     trips: vec![ScheduledTrip {
@@ -326,7 +326,7 @@ impl<'a> TripLookup<'a> {
 /// Private helper. Its keys agree with [`same_train`]:
 ///
 /// ```
-/// use njt_gtfs_proxy::tracks::same_train;
+/// use njt_gtfs_rt_enhanced::tracks::same_train;
 ///
 /// assert!(same_train("0510", "510"));
 /// assert!(same_train("a125", "A125"));
@@ -364,7 +364,7 @@ fn train_key(train: &str) -> Option<String> {
 /// # Examples
 ///
 /// ```
-/// use njt_gtfs_proxy::tracks::same_train;
+/// use njt_gtfs_rt_enhanced::tracks::same_train;
 ///
 /// assert!(same_train("0510", "510"));
 /// assert!(!same_train("A125", "125"));
@@ -406,7 +406,7 @@ pub fn same_train(left: &str, right: &str) -> bool {
 /// # Examples
 ///
 /// ```
-/// use njt_gtfs_proxy::tracks::StaticIndex;
+/// use njt_gtfs_rt_enhanced::tracks::StaticIndex;
 ///
 /// assert!(StaticIndex::from_zip(b"PK\x03\x04").is_err());
 /// ```
@@ -446,7 +446,7 @@ fn read_named<R: Read + std::io::Seek>(
 /// The reader is covered by [`StaticIndex::trip_for_train`].
 ///
 /// ```
-/// use njt_gtfs_proxy::tracks::same_train;
+/// use njt_gtfs_rt_enhanced::tracks::same_train;
 ///
 /// assert!(same_train("3846", "3846"));
 /// ```
@@ -522,7 +522,7 @@ fn read_trips(bytes: &[u8]) -> Result<Vec<ScheduledTrip>, String> {
 /// # Examples
 ///
 /// ```
-/// use njt_gtfs_proxy::tracks::StaticIndex;
+/// use njt_gtfs_rt_enhanced::tracks::StaticIndex;
 ///
 /// let index = StaticIndex::default();
 /// assert!(index.service_dates.is_empty());
@@ -595,7 +595,7 @@ fn read_dates(bytes: &[u8]) -> HashMap<String, HashSet<String>> {
 /// # Examples
 ///
 /// ```
-/// use njt_gtfs_proxy::tracks::StaticIndex;
+/// use njt_gtfs_rt_enhanced::tracks::StaticIndex;
 ///
 /// assert!(StaticIndex::default().stop_stations.is_empty());
 /// ```
@@ -667,7 +667,7 @@ fn read_stop_stations(bytes: &[u8]) -> HashMap<String, String> {
 /// # Examples
 ///
 /// ```
-/// use njt_gtfs_proxy::tracks::same_train;
+/// use njt_gtfs_rt_enhanced::tracks::same_train;
 ///
 /// assert!(!same_train("", "1"));
 /// ```

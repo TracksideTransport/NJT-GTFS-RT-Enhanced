@@ -38,7 +38,7 @@ def main() -> int:
         headers={
             "content-type": "application/json",
             "accept": "application/json",
-            "user-agent": "njt-gtfs-proxy-fare-refresh",
+            "user-agent": "njt-gtfs-rt-enhanced-fare-refresh",
         },
     )
     with urllib.request.urlopen(request, timeout=45) as response:

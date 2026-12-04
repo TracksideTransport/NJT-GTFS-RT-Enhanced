@@ -65,7 +65,7 @@ pub struct EnrichInput<'a> {
 /// # Examples
 ///
 /// ```
-/// use njt_gtfs_proxy::tracks::{enrich_trip_updates, EnrichInput, StaticIndex};
+/// use njt_gtfs_rt_enhanced::tracks::{enrich_trip_updates, EnrichInput, StaticIndex};
 ///
 /// let input = EnrichInput {
 ///     stations: &[],
@@ -162,7 +162,7 @@ pub fn enrich_trip_updates(bytes: &[u8], input: &EnrichInput<'_>) -> Option<Vec<
 /// # Examples
 ///
 /// ```
-/// use njt_gtfs_proxy::tracks::enrich_trip_updates;
+/// use njt_gtfs_rt_enhanced::tracks::enrich_trip_updates;
 ///
 /// let _ = enrich_trip_updates;
 /// ```
@@ -196,7 +196,7 @@ fn trip_id_blank(trip_id: &Option<String>) -> bool {
 /// # Examples
 ///
 /// ```
-/// use njt_gtfs_proxy::tracks::same_train;
+/// use njt_gtfs_rt_enhanced::tracks::same_train;
 ///
 /// assert!(same_train("0510", "510"));
 /// ```
@@ -235,7 +235,7 @@ fn train_names<'a>(
 /// # Examples
 ///
 /// ```
-/// use njt_gtfs_proxy::tracks::station;
+/// use njt_gtfs_rt_enhanced::tracks::station;
 ///
 /// assert_eq!(station("NY").unwrap().stop_id, "105");
 /// ```
@@ -280,8 +280,8 @@ fn station_for_stop<'a>(stop_id: &str, input: &'a EnrichInput<'_>) -> Option<&'a
 /// # Examples
 ///
 /// ```
-/// use njt_gtfs_proxy::tracks::parse_board;
-/// use njt_gtfs_proxy::tracks::station;
+/// use njt_gtfs_rt_enhanced::tracks::parse_board;
+/// use njt_gtfs_rt_enhanced::tracks::station;
 ///
 /// assert!(parse_board(b"{}", station("NY").unwrap()).is_empty());
 /// ```

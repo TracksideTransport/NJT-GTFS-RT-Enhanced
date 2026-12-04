@@ -31,7 +31,7 @@
 //! # Examples
 //!
 //! ```
-//! use njt_gtfs_proxy::Config;
+//! use njt_gtfs_rt_enhanced::Config;
 //!
 //! let config = Config::from_vars([
 //!     ("NJT_ENV", "test"),
@@ -46,8 +46,8 @@
 //! Listening on the configured address reads the process environment:
 //!
 //! ```no_run
-//! # async fn demo() -> Result<(), njt_gtfs_proxy::ConfigError> {
-//! njt_gtfs_proxy::run_from_env().await?;
+//! # async fn demo() -> Result<(), njt_gtfs_rt_enhanced::ConfigError> {
+//! njt_gtfs_rt_enhanced::run_from_env().await?;
 //! # Ok(())
 //! # }
 //! ```
@@ -100,8 +100,8 @@ use std::sync::Arc;
 /// # Examples
 ///
 /// ```no_run
-/// # async fn demo() -> Result<(), njt_gtfs_proxy::ConfigError> {
-/// njt_gtfs_proxy::run_from_env().await?;
+/// # async fn demo() -> Result<(), njt_gtfs_rt_enhanced::ConfigError> {
+/// njt_gtfs_rt_enhanced::run_from_env().await?;
 /// # Ok(())
 /// # }
 /// ```
@@ -132,9 +132,9 @@ pub async fn run_from_env() -> Result<(), ConfigError> {
 /// # Examples
 ///
 /// ```no_run
-/// use njt_gtfs_proxy::{run, Config};
+/// use njt_gtfs_rt_enhanced::{run, Config};
 ///
-/// # async fn demo() -> Result<(), njt_gtfs_proxy::ConfigError> {
+/// # async fn demo() -> Result<(), njt_gtfs_rt_enhanced::ConfigError> {
 /// let config = Config::from_vars([
 ///     ("NJT_RAIL_USERNAME", "username"),
 ///     ("NJT_RAIL_PASSWORD", "password"),
@@ -202,7 +202,7 @@ pub async fn run(config: Config) -> Result<(), ConfigError> {
 /// Tracing is installed by [`run_from_env`]. Building a router does not require it:
 ///
 /// ```
-/// use njt_gtfs_proxy::Config;
+/// use njt_gtfs_rt_enhanced::Config;
 ///
 /// let _ = Config::from_vars(None::<(&str, &str)>).expect("config").router();
 /// ```
@@ -239,8 +239,8 @@ fn init_tracing() {
 /// Shutdown is private. [`run`] is the public server entry point:
 ///
 /// ```no_run
-/// # async fn demo() -> Result<(), njt_gtfs_proxy::ConfigError> {
-/// njt_gtfs_proxy::run_from_env().await
+/// # async fn demo() -> Result<(), njt_gtfs_rt_enhanced::ConfigError> {
+/// njt_gtfs_rt_enhanced::run_from_env().await
 /// # }
 /// ```
 async fn shutdown_signal() {
@@ -295,7 +295,7 @@ impl ConfigError {
     /// Bind failures are reported by [`run`]. An invalid address fails earlier:
     ///
     /// ```
-    /// use njt_gtfs_proxy::Config;
+    /// use njt_gtfs_rt_enhanced::Config;
     ///
     /// assert!(Config::from_vars([("NJT_PROXY_BIND", "nope")]).is_err());
     /// ```
@@ -324,7 +324,7 @@ impl ConfigError {
     /// # Examples
     ///
     /// ```
-    /// use njt_gtfs_proxy::Config;
+    /// use njt_gtfs_rt_enhanced::Config;
     ///
     /// let _config = Config::from_vars(None::<(&str, &str)>).expect("config");
     /// ```

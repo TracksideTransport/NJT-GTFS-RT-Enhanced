@@ -79,7 +79,7 @@ pub struct CarriageReading {
 /// # Examples
 ///
 /// ```
-/// use njt_gtfs_proxy::occupancy::parse_capacity;
+/// use njt_gtfs_rt_enhanced::occupancy::parse_capacity;
 ///
 /// let raw = br##"{"ITEMS":[{"TRAIN_ID":"1","CAPACITY":[]}]}"##;
 /// assert!(parse_capacity(raw).is_empty());
@@ -123,7 +123,7 @@ pub fn parse_capacity(bytes: &[u8]) -> Vec<TrainReading> {
 /// # Examples
 ///
 /// ```
-/// use njt_gtfs_proxy::occupancy::parse_capacity;
+/// use njt_gtfs_rt_enhanced::occupancy::parse_capacity;
 ///
 /// let raw = br##"{"ITEMS":[{"CAPACITY":[{
 ///   "VEHICLE_NO":"1",
@@ -164,7 +164,7 @@ pub fn parse_created_time(text: &str) -> Option<DateTime<Utc>> {
 /// # Examples
 ///
 /// ```
-/// use njt_gtfs_proxy::occupancy::parse_capacity;
+/// use njt_gtfs_rt_enhanced::occupancy::parse_capacity;
 ///
 /// assert!(parse_capacity(b"{}").is_empty());
 /// ```
@@ -212,7 +212,7 @@ fn reading_from_item(item: &serde_json::Value) -> Option<TrainReading> {
 /// # Examples
 ///
 /// ```
-/// use njt_gtfs_proxy::occupancy::parse_capacity;
+/// use njt_gtfs_rt_enhanced::occupancy::parse_capacity;
 ///
 /// assert!(parse_capacity(br##"{"ITEMS":[{"CAPACITY":[{"CAR_NO":"1"}]}]}"##).is_empty());
 /// ```
@@ -251,7 +251,7 @@ fn is_car_entry(entry: &serde_json::Value) -> bool {
 /// # Examples
 ///
 /// ```
-/// use njt_gtfs_proxy::occupancy::parse_capacity;
+/// use njt_gtfs_rt_enhanced::occupancy::parse_capacity;
 ///
 /// let raw = br##"{"ITEMS":[{"CAPACITY":[
 ///   {"VEHICLE_NO":"7","CREATED_TIME":"01-Dec-2026 03:05:25 PM","CAR_NO":"A","CAR_POSITION":"1","CUR_CAPACITY_COLOR":"#0B6623","CUR_PERCENTAGE":"4"}
@@ -309,7 +309,7 @@ fn reading_from_car_entries(entries: &[serde_json::Value]) -> Option<TrainReadin
 /// # Examples
 ///
 /// ```
-/// use njt_gtfs_proxy::occupancy::parse_capacity;
+/// use njt_gtfs_rt_enhanced::occupancy::parse_capacity;
 ///
 /// assert!(parse_capacity(br##"{"ITEMS":[{"CAPACITY":[{"VEHICLE_NO":"1"}]}]}"##).is_empty());
 /// ```
@@ -351,7 +351,7 @@ fn car_from(car: &serde_json::Value) -> Option<CarriageReading> {
 /// # Examples
 ///
 /// ```
-/// use njt_gtfs_proxy::occupancy::parse_capacity;
+/// use njt_gtfs_rt_enhanced::occupancy::parse_capacity;
 ///
 /// assert!(parse_capacity(br##"{"ITEMS":[{"CAPACITY":[{"CAR_NO":"A","CAR_POSITION":"2"}]}]}"##).is_empty());
 /// ```
@@ -389,7 +389,7 @@ fn contiguous(mut cars: Vec<CarriageReading>) -> Option<Vec<CarriageReading>> {
 /// # Examples
 ///
 /// ```
-/// use njt_gtfs_proxy::occupancy::parse_capacity;
+/// use njt_gtfs_rt_enhanced::occupancy::parse_capacity;
 ///
 /// let raw = br##"{"ITEMS":[{"CAPACITY":[{
 ///   "VEHICLE_NO":"9",
@@ -439,7 +439,7 @@ fn carriages_from(capacity: &serde_json::Value) -> Option<Vec<CarriageReading>> 
 /// # Examples
 ///
 /// ```
-/// use njt_gtfs_proxy::occupancy::parse_capacity;
+/// use njt_gtfs_rt_enhanced::occupancy::parse_capacity;
 ///
 /// assert!(parse_capacity(br##"{"ITEMS":[]}"##).is_empty());
 /// ```
@@ -478,7 +478,7 @@ fn upsert(readings: &mut Vec<TrainReading>, reading: TrainReading) {
 /// # Examples
 ///
 /// ```
-/// use njt_gtfs_proxy::occupancy::parse_capacity;
+/// use njt_gtfs_rt_enhanced::occupancy::parse_capacity;
 ///
 /// assert!(parse_capacity(br##"{"ITEMS":[{"CAPACITY":[{}]}]}"##).is_empty());
 /// ```
@@ -511,7 +511,7 @@ fn text<'a>(value: &'a serde_json::Value, key: &str) -> Option<&'a str> {
 /// # Examples
 ///
 /// ```
-/// use njt_gtfs_proxy::occupancy::parse_created_time;
+/// use njt_gtfs_rt_enhanced::occupancy::parse_created_time;
 ///
 /// assert!(parse_created_time("01-Dec-2026 03:05 PM").is_some());
 /// ```
