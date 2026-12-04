@@ -5,7 +5,9 @@
 //! label onto `assigned_stop_id` for the matching platform stop and leaves the
 //! headsign in place. Added trips often have an empty `trip_id` whose feed
 //! entity id is `trips.trip_short_name`; that id is filled in when the static
-//! zip identifies one trip.
+//! zip identifies one trip. A filled trip that upstream marked `ADDED` becomes
+//! `SCHEDULED`, because the GTFS-Realtime reference reserves `ADDED` for trips
+//! that are not in the static schedule.
 
 use std::collections::HashMap;
 
@@ -17,6 +19,15 @@ use super::headsign::track_from_headsign;
 use super::index::{same_train, StaticIndex, TripLookup};
 use gtfs_realtime::trip_update::stop_time_update::StopTimeProperties;
 use gtfs_realtime::FeedMessage;
+
+/// `TripDescriptor.ScheduleRelationship.SCHEDULED`.
+const RELATIONSHIP_SCHEDULED: i32 = 0;
+
+/// `TripDescriptor.ScheduleRelationship.ADDED`.
+///
+/// The reference deprecates `ADDED`, so the generated enum variant warns on
+/// use. NJ Transit still sends it for extra trips.
+const RELATIONSHIP_ADDED: i32 = 1;
 
 /// Realtime track context for one enrichment.
 pub struct EnrichInput<'a> {
@@ -39,7 +50,9 @@ pub struct EnrichInput<'a> {
 ///
 /// `None` when `bytes` is not a feed or nothing changed. `Some` is the re-encoded
 /// feed. Arrival and departure times, `stop_id`, `stop_headsign`, and a `trip_id`
-/// that was already set are not modified.
+/// that was already set are not modified. When a `trip_id` is filled, an
+/// `ADDED` schedule relationship is changed to `SCHEDULED`: the trip is in
+/// `trips.txt`, and `ADDED` trip ids must not be.
 ///
 /// # Errors
 ///
@@ -73,6 +86,9 @@ pub fn enrich_trip_updates(bytes: &[u8], input: &EnrichInput<'_>) -> Option<Vec<
         if trip_id_blank(&update.trip.trip_id) {
             if let Some(trip_id) = lookup.trip_for_train(&entity.id, start_date.as_deref()) {
                 update.trip.trip_id = Some(trip_id.to_string());
+                if update.trip.schedule_relationship == Some(RELATIONSHIP_ADDED) {
+                    update.trip.schedule_relationship = Some(RELATIONSHIP_SCHEDULED);
+                }
                 changed = true;
             }
         }

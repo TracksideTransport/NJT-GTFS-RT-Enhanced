@@ -1,5 +1,7 @@
 # Workspace gates for every pull request, including car-level crowding (#11).
-# fmt, clippy -D warnings (compiles every target), test, and rustdoc.
+# rust: fmt, clippy -D warnings (compiles every target), test, and rustdoc.
+# spec: the enriched rail output, built from synthetic inputs, checked by the
+# pinned MobilityData GTFS and GTFS-Realtime validators (scripts/validate_spec.sh).
 # Tests stay on synthetic fixtures. This workflow does not call NJ Transit.
 name: ci
 
@@ -27,3 +29,38 @@ jobs:
         run: cargo test --workspace --locked
       - name: rustdoc
         run: RUSTDOCFLAGS="-D warnings" cargo doc --workspace --bins --no-deps --document-private-items --locked
+
+  spec:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: protobuf
+        run: sudo apt-get update && sudo apt-get install -y protobuf-compiler
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: validator pins
+        id: pins
+        # The cache key is the pinned versions in scripts/validate_spec.sh.
+        run: |
+          pins="$(grep -E '^(GTFS_VALIDATOR_VERSION|GTFS_VALIDATOR_SHA256|RT_VALIDATOR_COMMIT)=' scripts/validate_spec.sh | cut -d'"' -f2 | paste -sd- -)"
+          echo "key=spec-validators-$pins" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/njt-spec-tools
+          key: ${{ steps.pins.outputs.key }}
+      - name: validate
+        run: NJT_SPEC_TOOLS="$HOME/.cache/njt-spec-tools" scripts/validate_spec.sh
+      - name: reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: spec-reports
+          path: |
+            target/spec/gtfs-report/
+            target/spec/realtime/*.results.json
+            target/spec/realtime-validator.log
+          if-no-files-found: ignore
