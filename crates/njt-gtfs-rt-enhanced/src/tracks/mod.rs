@@ -167,6 +167,7 @@ mod tests {
         let message = FeedMessage::decode(enriched.as_slice()).unwrap();
         let update = message.entity[0].trip_update.as_ref().unwrap();
         assert_eq!(update.trip.trip_id.as_deref(), Some("9"));
+        assert_eq!(update.trip.schedule_relationship, Some(0));
         let stop = &update.stop_time_update[0];
         assert_eq!(stop.stop_id.as_deref(), Some("105"));
         assert_eq!(stop.departure.as_ref().unwrap().delay, Some(45));

@@ -32,7 +32,7 @@ NJ Transit's trip updates already carry the track on `StopTimeUpdate.stop_time_p
 
 The realtime feed then sets `stop_time_properties.assigned_stop_id` to that platform stop. NJ Transit's `stop_id`, times, and `stop_headsign` are left as sent. An `assigned_stop_id` NJ Transit already set is not replaced.
 
-35 of those 44 updates were `ADDED` with an empty `trip_id`. The feed entity id is the train number and matches `trips.trip_short_name` (the same digits as `block_id`; a leading zero still matches). When exactly one scheduled trip has that number, or `start_date` selects one service in `calendar_dates.txt`, the proxy fills `trip_id`. A repeated train number with no date is left empty.
+35 of those 44 updates were `ADDED` with an empty `trip_id`. The feed entity id is the train number and matches `trips.trip_short_name` (the same digits as `block_id`; a leading zero still matches). When exactly one scheduled trip has that number, or `start_date` selects one service in `calendar_dates.txt`, the proxy fills `trip_id`. A filled trip that was `ADDED` is served as `SCHEDULED`, because GTFS-Realtime does not allow an `ADDED` trip whose `trip_id` is in `trips.txt`. A repeated train number with no date is left empty.
 
 A few stations print a railroad track that is not the public label. `Single` at Summit becomes `S`, railroad `0` at Newark Airport becomes `A`, railroad `2` at Metropark becomes `1`, and Secaucus lower `1`/`2`/`3`/`4` become `G`/`F`/`H`/`E`. Any other token that is not in the checked-in list is skipped, so the zip does not grow when a new label appears.
 
@@ -442,6 +442,21 @@ cargo fmt --all --check
 cargo clippy --workspace --all-targets --locked -- -D warnings
 cargo test --workspace --locked
 RUSTDOCFLAGS="-D warnings" cargo doc --workspace --bins --no-deps --document-private-items --locked
+```
+
+### Spec validation
+
+CI also checks the proxy's output against the GTFS and GTFS-Realtime specs, so the enrichments stay readable by third-party apps. `crates/njt-gtfs-rt-enhanced/tests/spec_conformance.rs` builds a synthetic upstream rail zip, trip updates, and vehicle positions, runs them through the router against a local mock, and checks the rules the validators below do not cover: `assigned_stop_id` names a platform in the scheduled stop's station, a filled `trip_id` is in `trips.txt` and not `ADDED`, `carriage_sequence` runs 1, 2, 3, …, and carriage `occupancy_percentage` is -1 or at least 0. No input is an NJ Transit capture, and nothing calls NJ Transit.
+
+`scripts/validate_spec.sh` writes those outputs to `target/spec` and runs two pinned MobilityData validators on them:
+
+- [gtfs-validator](https://github.com/MobilityData/gtfs-validator) 9.0.1 on `gtfs.zip`, with `--date 2026-12-03`.
+- [gtfs-realtime-validator](https://github.com/MobilityData/gtfs-realtime-validator) in batch mode, built from a pinned commit because the project publishes no release jar. Its GTFS reader predates Fares v2 and rejects `areas.txt`, so it gets a copy of the zip without `areas.txt` and `stop_areas.txt`. Its protobuf bindings also predate `assigned_stop_id` and carriage details, which is why the Rust tests check those.
+
+Any ERROR notice fails the script. Warnings are printed, and in CI they go to the job summary. It needs Java 17 or newer, `jq`, `zip`, `git`, and `curl`, plus Maven the first time, to build the realtime validator. Jars are kept in `target/spec-tools`.
+
+```bash
+scripts/validate_spec.sh
 ```
 
 See `AGENTS.md`. Do not merge, tag, or publish from an agent.
