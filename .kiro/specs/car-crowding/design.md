@@ -94,7 +94,7 @@ Flatten every section’s `CARS`, drop a car with a blank `CAR_NO` or a `CAR_POS
 
 For each `FeedEntity` that already has a `vehicle`:
 
-1. Skip it when `occupancy_status` is set, `occupancy_percentage` is set, or `multi_carriage_details` is non-empty.
+1. Skip it when `occupancy_percentage` is set or `multi_carriage_details` is non-empty. An upstream `occupancy_status` on its own does not skip the vehicle: NJ Transit's feed sends a coarse status on every train (seen on 3 Dec 2026), and the reading replaces it.
 2. Collect candidates: entity id, `vehicle.id`, `vehicle.label`, and the indexed train number for `trip.trip_id` when `StaticIndex` has that trip. Do not treat a raw `trip_id` as a train number. A GTFS trip id can be a small integer that collides with a train number.
 3. Apply the fresh reading whose `VEHICLE_NO` matches any candidate via `same_train`.
 4. Set train `occupancy_status` only when the reading has one. Set train `occupancy_percentage` only when the reading has one. Set `multi_carriage_details` only when the carriage list is present. If `vehicle.id` or `vehicle.label` is empty, fill it with `VEHICLE_NO`. Do not overwrite a value the upstream feed already sent, and do not set license plate or wheelchair fields.

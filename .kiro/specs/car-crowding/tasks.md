@@ -16,7 +16,7 @@ Implementation of `.kiro/specs/car-crowding/`. Issue #12 is not in this list.
 
 - [x] 3. Vehicle-position merge
   - Join with `tracks::same_train` on entity id, vehicle id, vehicle label, and an indexed trip’s train number.
-  - Do not create entities. Do not overwrite a vehicle that already has occupancy fields.
+  - Do not create entities. Do not overwrite a vehicle whose upstream feed already has a percentage or cars; replace an upstream status that comes alone.
   - Re-encode only when a field changes.
   - _Requirements: 6.1, 6.2, 6.3, 6.4, 7.1_
 
