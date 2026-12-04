@@ -13,6 +13,15 @@ COPY data ./data
 RUN cargo build --release --locked -p njt-gtfs-rt-enhanced
 
 FROM debian:bookworm-slim
+# Stamped by .github/workflows/release.yml with the released version and commit.
+ARG OCI_VERSION=dev
+ARG OCI_REVISION=unknown
+LABEL org.opencontainers.image.title="NJT GTFS-RT Enhanced" \
+      org.opencontainers.image.description="NJ TRANSIT rail and bus GTFS and GTFS-Realtime as plain GET URLs, with rail fares, platform stops, track assignments, and car crowding and consist" \
+      org.opencontainers.image.source="https://github.com/TracksideTransport/NJT-GTFS-RT-Enhanced" \
+      org.opencontainers.image.licenses="MIT" \
+      org.opencontainers.image.version="$OCI_VERSION" \
+      org.opencontainers.image.revision="$OCI_REVISION"
 RUN apt-get update \
     && apt-get install -y --no-install-recommends ca-certificates \
     && rm -rf /var/lib/apt/lists/* \
