@@ -933,7 +933,7 @@ fn finish_rail_static(tracks: &TrackHub, body: bytes::Bytes) -> bytes::Bytes {
 /// ```
 /// use njt_gtfs_rt_enhanced::station_names::station_name;
 ///
-/// assert_eq!(station_name("TR"), Some("Trenton"));
+/// assert_eq!(station_name("TR"), Some("Trenton Transit Center"));
 /// ```
 fn rename_static(body: bytes::Bytes) -> bytes::Bytes {
     match station_names::rename_rail_stations(&body) {

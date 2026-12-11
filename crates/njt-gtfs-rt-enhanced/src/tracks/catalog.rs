@@ -136,14 +136,14 @@ pub static STATIONS: &[Station] = &[
     Station {
         code: "SE",
         stop_id: "38187",
-        name_fragment: "SECAUCUS UPPER",
+        name_fragment: "UPPER LEVEL",
         tracks: SE_TRACKS,
         translations: &[],
     },
     Station {
         code: "TS",
         stop_id: "38174",
-        name_fragment: "SECAUCUS LOWER",
+        name_fragment: "LOWER LEVEL",
         tracks: TS_TRACKS,
         translations: TS_TRANSLATIONS,
     },
