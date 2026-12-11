@@ -9,7 +9,13 @@ as the Cargo workspace and the `vX.Y.Z` git tag. See [RELEASING.md](RELEASING.md
 
 ## [Unreleased]
 
-## [0.1.2] - 2026-12-11
+## [0.1.3] - 2026-12-11
+
+### Fixed
+
+- **Release 0.1.2 reported 0.1.1.** The `v0.1.2` tag was pushed before the version bump merged, so
+  its image carries the 0.1.2 name but a binary that reports 0.1.1. Use 0.1.3, which has the same
+  code and the matching version.
 
 ### Changed
 
@@ -102,7 +108,8 @@ First versioned release, and the first published container image.
 - One malformed fare CSV row no longer drops every fare (#9).
 - Underground fare priority, trip lookup, the fare header, and board track labels (#9).
 
-[Unreleased]: https://github.com/TracksideTransport/NJT-GTFS-RT-Enhanced/compare/v0.1.2...HEAD
+[Unreleased]: https://github.com/TracksideTransport/NJT-GTFS-RT-Enhanced/compare/v0.1.3...HEAD
+[0.1.3]: https://github.com/TracksideTransport/NJT-GTFS-RT-Enhanced/compare/v0.1.2...v0.1.3
 [0.1.2]: https://github.com/TracksideTransport/NJT-GTFS-RT-Enhanced/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/TracksideTransport/NJT-GTFS-RT-Enhanced/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/TracksideTransport/NJT-GTFS-RT-Enhanced/releases/tag/v0.1.0
