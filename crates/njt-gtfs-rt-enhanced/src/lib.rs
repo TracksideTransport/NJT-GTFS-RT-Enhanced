@@ -65,6 +65,7 @@ pub mod fares;
 pub mod http;
 pub mod light_rail;
 pub mod occupancy;
+pub mod station_names;
 pub mod tracks;
 
 pub use cache::FeedCache;

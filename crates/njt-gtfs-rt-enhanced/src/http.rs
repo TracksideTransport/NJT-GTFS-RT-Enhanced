@@ -18,6 +18,7 @@ use serde::Serialize;
 use crate::cache::FeedCache;
 use crate::fares::{self, FARE_HEADER, FARE_HEADER_ADDED, FARE_HEADER_PASSTHROUGH};
 use crate::occupancy::{OccupancyHub, OCCUPANCY_ADDED, OCCUPANCY_HEADER, OCCUPANCY_PASSTHROUGH};
+use crate::station_names;
 use crate::tracks::TrackHub;
 
 /// Header clients must send when `NJT_PROXY_ACCESS_KEY` is set.
@@ -895,13 +896,52 @@ async fn finish_rail_static_blocking(tracks: Arc<TrackHub>, body: bytes::Bytes) 
 /// assert_eq!(FARE_HEADER, "x-njt-fares");
 /// ```
 fn finish_rail_static(tracks: &TrackHub, body: bytes::Bytes) -> bytes::Bytes {
-    let priced = augment_static(body);
+    let named = rename_static(body);
+    let priced = augment_static(named);
     let with_tracks = tracks.inject(priced);
     match fares::inherit_track_fare_areas(&with_tracks) {
         Ok(bytes) => bytes::Bytes::from(bytes),
         Err(err) => {
             tracing::error!(error = %err, "serving rail platforms without inherited fare areas");
             with_tracks
+        }
+    }
+}
+
+/// Renames rail stops to the names NJ Transit's station list (and DepartureVision) uses.
+///
+/// A failure is logged and the upstream zip is still served, so a schedule download is not blocked.
+///
+/// # Arguments
+///
+/// * `body` — Upstream `getGTFS` body.
+///
+/// # Returns
+///
+/// Zip bytes with renamed stops, or `body` unchanged when nothing needed renaming or the rewrite failed.
+///
+/// # Errors
+///
+/// This function does not return an error.
+///
+/// # Panics
+///
+/// This function does not panic.
+///
+/// # Examples
+///
+/// ```
+/// use njt_gtfs_rt_enhanced::station_names::station_name;
+///
+/// assert_eq!(station_name("TR"), Some("Trenton"));
+/// ```
+fn rename_static(body: bytes::Bytes) -> bytes::Bytes {
+    match station_names::rename_rail_stations(&body) {
+        Ok(Some(renamed)) => bytes::Bytes::from(renamed),
+        Ok(None) => body,
+        Err(err) => {
+            tracing::error!(error = %err, "serving the rail GTFS zip without renamed stations");
+            body
         }
     }
 }
