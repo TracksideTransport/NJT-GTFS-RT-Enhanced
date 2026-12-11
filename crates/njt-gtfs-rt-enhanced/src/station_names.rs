@@ -132,8 +132,24 @@ pub fn rename_rail_stations(zip: &[u8]) -> Result<Option<Vec<u8>>, String> {
         .map_err(|err| err.to_string())?
         .read_to_end(&mut raw)
         .map_err(|err| err.to_string())?;
-    let Some(renamed) = rename_stops(&raw)? else {
+    let Some((renamed, renames)) = rename_stops(&raw)? else {
         return Ok(None);
+    };
+    let trips_name = entries
+        .iter()
+        .find(|name| name.as_str() == "trips.txt" || name.ends_with("/trips.txt"))
+        .cloned();
+    let renamed_trips = match &trips_name {
+        Some(name) => {
+            let mut trips = Vec::new();
+            archive
+                .by_name(name)
+                .map_err(|err| err.to_string())?
+                .read_to_end(&mut trips)
+                .map_err(|err| err.to_string())?;
+            rename_headsigns(&trips, &renames)?
+        }
+        None => None,
     };
     let mut writer = ZipWriter::new(Cursor::new(Vec::new()));
     let options = SimpleFileOptions::default().compression_method(CompressionMethod::Deflated);
@@ -143,6 +159,13 @@ pub fn rename_rail_stations(zip: &[u8]) -> Result<Option<Vec<u8>>, String> {
                 .start_file(name, options)
                 .map_err(|err| err.to_string())?;
             writer.write_all(&renamed).map_err(|err| err.to_string())?;
+        } else if Some(name) == trips_name.as_ref() && renamed_trips.is_some() {
+            writer
+                .start_file(name, options)
+                .map_err(|err| err.to_string())?;
+            writer
+                .write_all(renamed_trips.as_deref().unwrap_or_default())
+                .map_err(|err| err.to_string())?;
         } else {
             let file = archive.by_name(name).map_err(|err| err.to_string())?;
             writer.raw_copy_file(file).map_err(|err| err.to_string())?;
@@ -154,6 +177,9 @@ pub fn rename_rail_stations(zip: &[u8]) -> Result<Option<Vec<u8>>, String> {
         .map(|cursor| Some(cursor.into_inner()))
 }
 
+/// The renamed `stops.txt` bytes with the map of old stop name to new stop name.
+type RenamedStops = (Vec<u8>, HashMap<String, String>);
+
 /// Rewrites `stop_name` in a `stops.txt`.
 ///
 /// # Arguments
@@ -162,7 +188,7 @@ pub fn rename_rail_stations(zip: &[u8]) -> Result<Option<Vec<u8>>, String> {
 ///
 /// # Returns
 ///
-/// The new file, or `None` when no name changed.
+/// The new file and the old name of each renamed stop mapped to its new name, or `None` when no name changed.
 ///
 /// # Errors
 ///
@@ -179,7 +205,7 @@ pub fn rename_rail_stations(zip: &[u8]) -> Result<Option<Vec<u8>>, String> {
 ///
 /// assert!(rename_rail_stations(b"PK").is_err());
 /// ```
-fn rename_stops(raw: &[u8]) -> Result<Option<Vec<u8>>, String> {
+fn rename_stops(raw: &[u8]) -> Result<Option<RenamedStops>, String> {
     let body = raw.strip_prefix(b"\xef\xbb\xbf").unwrap_or(raw);
     let mut reader = csv::ReaderBuilder::new().flexible(true).from_reader(body);
     let headers: Vec<String> = reader
@@ -199,15 +225,84 @@ fn rename_stops(raw: &[u8]) -> Result<Option<Vec<u8>>, String> {
     writer
         .write_record(&headers)
         .map_err(|err| err.to_string())?;
-    let mut changed = false;
+    let mut renames: HashMap<String, String> = HashMap::new();
     for record in reader.records() {
         let record = record.map_err(|err| err.to_string())?;
         let mut row: Vec<String> = record.iter().map(str::to_string).collect();
         if let Some(wanted) = row.get(code).and_then(|stop_code| station_name(stop_code)) {
             if row.get(name).is_some_and(|current| current != wanted) {
+                renames.insert(row[name].clone(), wanted.to_string());
                 row[name] = wanted.to_string();
-                changed = true;
             }
+        }
+        writer.write_record(&row).map_err(|err| err.to_string())?;
+    }
+    if renames.is_empty() {
+        return Ok(None);
+    }
+    let bytes = writer.into_inner().map_err(|err| err.to_string())?;
+    Ok(Some((bytes, renames)))
+}
+
+/// Rewrites `trip_headsign` in a `trips.txt` where it is the old name of a renamed stop.
+///
+/// A headsign names where a train is going, and the schedule writes it the way it writes the stop
+/// (`NEW YORK PENN STATION`), so it follows the stop's new name.
+///
+/// # Arguments
+///
+/// * `raw` — The original `trips.txt` bytes.
+/// * `renames` — Old stop name to new stop name.
+///
+/// # Returns
+///
+/// The new file, or `None` when no headsign changed or the file has no `trip_headsign` column.
+///
+/// # Errors
+///
+/// Returns a message when the CSV is unreadable.
+///
+/// # Panics
+///
+/// This function does not panic.
+///
+/// # Examples
+///
+/// ```
+/// // Private; exercised through `rename_rail_stations`, which rewrites the headsigns of a feed.
+/// use njt_gtfs_rt_enhanced::station_names::rename_rail_stations;
+///
+/// assert!(rename_rail_stations(b"not a zip").is_err());
+/// ```
+fn rename_headsigns(
+    raw: &[u8],
+    renames: &HashMap<String, String>,
+) -> Result<Option<Vec<u8>>, String> {
+    let body = raw.strip_prefix(b"\xef\xbb\xbf").unwrap_or(raw);
+    let mut reader = csv::ReaderBuilder::new().flexible(true).from_reader(body);
+    let headers: Vec<String> = reader
+        .headers()
+        .map_err(|err| err.to_string())?
+        .iter()
+        .map(|header| header.trim().to_string())
+        .collect();
+    let Some(headsign) = headers.iter().position(|header| header == "trip_headsign") else {
+        return Ok(None);
+    };
+    let mut writer = csv::WriterBuilder::new()
+        .flexible(true)
+        .terminator(csv::Terminator::Any(b'\n'))
+        .from_writer(Vec::new());
+    writer
+        .write_record(&headers)
+        .map_err(|err| err.to_string())?;
+    let mut changed = false;
+    for record in reader.records() {
+        let record = record.map_err(|err| err.to_string())?;
+        let mut row: Vec<String> = record.iter().map(str::to_string).collect();
+        if let Some(new) = row.get(headsign).and_then(|old| renames.get(old)) {
+            row[headsign] = new.clone();
+            changed = true;
         }
         writer.write_record(&row).map_err(|err| err.to_string())?;
     }
@@ -232,6 +327,37 @@ mod tests {
         writer.start_file("trips.txt", options).unwrap();
         writer.write_all(b"trip_id\nt1\n").unwrap();
         writer.finish().unwrap().into_inner()
+    }
+
+    /// Reads `trips.txt` back out of a zip.
+    fn trips_of(zip: &[u8]) -> String {
+        let mut archive = ZipArchive::new(Cursor::new(zip)).unwrap();
+        let mut text = String::new();
+        archive
+            .by_name("trips.txt")
+            .unwrap()
+            .read_to_string(&mut text)
+            .unwrap();
+        text
+    }
+
+    #[test]
+    fn headsigns_follow_the_stop_they_name() {
+        let mut writer = ZipWriter::new(Cursor::new(Vec::new()));
+        let options = SimpleFileOptions::default();
+        writer.start_file("stops.txt", options).unwrap();
+        writer
+            .write_all(b"stop_id,stop_code,stop_name\n105,NY,NEW YORK PENN STATION\n")
+            .unwrap();
+        writer.start_file("trips.txt", options).unwrap();
+        writer
+            .write_all(b"route_id,trip_id,trip_headsign\n1,t1,NEW YORK PENN STATION\n1,t2,SOMEWHERE ELSE\n")
+            .unwrap();
+        let zip = writer.finish().unwrap().into_inner();
+        let renamed = rename_rail_stations(&zip).unwrap().unwrap();
+        let trips = trips_of(&renamed);
+        assert!(trips.contains("t1,New York Penn Station"), "{trips}");
+        assert!(trips.contains("t2,SOMEWHERE ELSE"), "{trips}");
     }
 
     /// Reads `stops.txt` back out of a zip.
