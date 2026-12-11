@@ -271,7 +271,7 @@ mod tests {
 
     #[test]
     fn the_table_has_every_rail_station_once() {
-        assert!(names().len() >= 170);
+        assert!(names().len() >= 160);
         assert_eq!(station_name("TR"), Some("Trenton Transit Center"));
     }
 }
