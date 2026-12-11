@@ -1,8 +1,8 @@
 //! Station names as NJ Transit's own station list writes them.
 //!
 //! The rail `getGTFS` zip names stops in capitals and with abbreviations (`PRINCETON JCT.`,
-//! `TRENTON TRANSIT CENTER`, `MSU`). NJ Transit's station list, which DepartureVision shows, says
-//! `Princeton Junction`, `Trenton` and `Montclair State U`. [`rename_rail_stations`] rewrites
+//! `TRENTON TRANSIT CENTER`, `MSU`). njtransit.com's station list, which DepartureVision shows, says
+//! `Princeton Junction Station`, `Trenton Transit Center` and `Montclair State University Station`. [`rename_rail_stations`] rewrites
 //! `stop_name` in `stops.txt` from the checked-in table `data/stations/rail_station_names.csv`,
 //! matched on `stop_code`. Stops that are not in the table, such as light rail, keep their name.
 //!
@@ -11,7 +11,7 @@
 //! ```
 //! use njt_gtfs_rt_enhanced::station_names::station_name;
 //!
-//! assert_eq!(station_name("PJ"), Some("Princeton Junction"));
+//! assert_eq!(station_name("PJ"), Some("Princeton Junction Station"));
 //! assert_eq!(station_name("not-a-code"), None);
 //! ```
 
@@ -44,7 +44,7 @@ const NAMES_CSV: &str = include_str!("../../../data/stations/rail_station_names.
 /// ```
 /// use njt_gtfs_rt_enhanced::station_names::station_name;
 ///
-/// assert_eq!(station_name("TR"), Some("Trenton"));
+/// assert_eq!(station_name("TR"), Some("Trenton Transit Center"));
 /// ```
 fn names() -> &'static HashMap<String, String> {
     /// The parsed table.
@@ -84,7 +84,7 @@ fn names() -> &'static HashMap<String, String> {
 /// ```
 /// use njt_gtfs_rt_enhanced::station_names::station_name;
 ///
-/// assert_eq!(station_name("UV"), Some("Montclair State U"));
+/// assert_eq!(station_name("UV"), Some("Montclair State University Station"));
 /// ```
 pub fn station_name(stop_code: &str) -> Option<&'static str> {
     names().get(stop_code).map(String::as_str)
@@ -248,17 +248,17 @@ mod tests {
 
     #[test]
     fn renames_only_the_stops_in_the_table() {
-        let zip = zip_of("stop_id,stop_code,stop_name,stop_lat\n125,PJ,PRINCETON JCT.,40.3\n2,AB,Absecon,39.4\n30770,,MILITARY PARK LIGHT RAIL STATION,40.7\n");
+        let zip = zip_of("stop_id,stop_code,stop_name,stop_lat\n125,PJ,PRINCETON JCT.,40.3\n2,AB,Absecon Station,39.4\n30770,,MILITARY PARK LIGHT RAIL STATION,40.7\n");
         let out = rename_rail_stations(&zip).unwrap().unwrap();
         assert_eq!(
             stops_of(&out),
-            "stop_id,stop_code,stop_name,stop_lat\n125,PJ,Princeton Junction,40.3\n2,AB,Absecon,39.4\n30770,,MILITARY PARK LIGHT RAIL STATION,40.7\n"
+            "stop_id,stop_code,stop_name,stop_lat\n125,PJ,Princeton Junction Station,40.3\n2,AB,Absecon Station,39.4\n30770,,MILITARY PARK LIGHT RAIL STATION,40.7\n"
         );
     }
 
     #[test]
     fn leaves_the_zip_alone_when_every_name_already_matches() {
-        let zip = zip_of("stop_id,stop_code,stop_name\n2,AB,Absecon\n");
+        let zip = zip_of("stop_id,stop_code,stop_name\n2,AB,Absecon Station\n");
         assert!(rename_rail_stations(&zip).unwrap().is_none());
     }
 
@@ -272,6 +272,6 @@ mod tests {
     #[test]
     fn the_table_has_every_rail_station_once() {
         assert!(names().len() >= 170);
-        assert_eq!(station_name("TR"), Some("Trenton"));
+        assert_eq!(station_name("TR"), Some("Trenton Transit Center"));
     }
 }

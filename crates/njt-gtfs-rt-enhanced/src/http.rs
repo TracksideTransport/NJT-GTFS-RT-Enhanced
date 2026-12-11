@@ -908,7 +908,7 @@ fn finish_rail_static(tracks: &TrackHub, body: bytes::Bytes) -> bytes::Bytes {
     }
 }
 
-/// Renames rail stops to the names NJ Transit's station list (and DepartureVision) uses.
+/// Renames rail stops to the names njtransit.com's station list (and DepartureVision) uses.
 ///
 /// A failure is logged and the upstream zip is still served, so a schedule download is not blocked.
 ///

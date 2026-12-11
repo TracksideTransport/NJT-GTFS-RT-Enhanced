@@ -1,174 +1,168 @@
 stop_code,station_name
-AM,Aberdeen-Matawan
-AB,Absecon
-AZ,Allendale
-AH,Allenhurst
-AS,Anderson Street
-AN,Annandale
-AP,Asbury Park
-AO,Atco
+17,Ramsey Route 17 Station
+23,Wayne-Route 23 Transit Center Rail Station
+AB,Absecon Station
 AC,Atlantic City Rail Terminal
-AV,Avenel
-BA,BWI Thurgood Marshall Airport
-BL,Baltimore Station
-BI,Basking Ridge
-BH,Bay Head
-MC,Bay Street
-BS,Belmar
-BY,Berkeley Heights
-BV,Bernardsville
-BM,Bloomfield
-BN,Boonton
-BK,Bound Brook
-BB,Bradley Beach
-BU,Brick Church
-BW,Bridgewater
-BF,Broadway Fair Lawn
-CB,Campbell Hall
-CM,Chatham
-CY,Cherry Hill
-IF,Clifton
+AH,Allenhurst Station
+AM,Aberdeen Matawan Station
+AN,Annandale Station
+AO,Atco Station
+AP,Asbury Park Station
+AS,Anderson Street Station
+AV,Avenel Station
+AZ,Allendale Station
+BB,Bradley Beach Station
+BF,Broadway Station Fair Lawn
+BH,Bay Head Station
+BI,Basking Ridge Station
+BK,Bound Brook Station
+BM,Bloomfield Rail Station
+BN,Boonton Station
+BS,Belmar Station
+BU,Brick Church Station
+BV,Bernardsville Station
+BW,Bridgewater Station
+BY,Berkeley Heights Station
+CB,Campbell Hall Station
+CH,South Amboy Station
+CM,Chatham Station
 CN,Convent Station
-XC,Cranford
-DL,Delawanna
-DV,Denville
-DO,Dover
-DN,Dunellen
-EO,East Orange
-ED,Edison
-EH,Egg Harbor City
-EL,Elberon
-EZ,Elizabeth
-EN,Emerson
-EX,Essex Street
-FW,Fanwood
-FH,Far Hills
-GD,Garfield
-GW,Garwood
-GI,Gillette
-GL,Gladstone
-GG,Glen Ridge
-GK,Glen Rock Boro Hall
-RS,Glen Rock Main Line
-HQ,Hackettstown
-HL,Hamilton
-HN,Hammonton
-RM,Harriman
-HW,Hawthorne
-HZ,Hazlet
-HG,High Bridge
-HI,Highland Avenue
-HD,Hillsdale
-HB,Hoboken
-UF,Hohokus
-JA,Jersey Avenue
-HP,Lake Hopatcong
-ON,Lebanon
-LP,Lincoln Park
-LI,Linden
-LW,Lindenwold
-FA,Little Falls
-LS,Little Silver
-LB,Long Branch
-LN,Lyndhurst
-LY,Lyons
-MA,Madison
-MZ,Mahwah
-SQ,Manasquan
-MW,Maplewood
-XU,Meadowlands
-MP,Metropark
-MU,Metuchen
-MI,Middletown NJ
-MD,Middletown NY
-MB,Millburn
-GO,Millington
-MK,Monmouth Park
-HS,Montclair Heights
-UV,Montclair State U
-ZM,Montvale
-MX,Morris Plains
-MR,Morristown
-HV,Mount Arlington
-OL,Mount Olive
-TB,Mount Tabor
-MS,Mountain Avenue
-ML,Mountain Lakes
+CW,Salisbury Mills Cornwall Station
+CY,Cherry Hill Station
+DL,Delawanna Station
+DN,Dunellen Station
+DO,Dover Station
+DV,Denville Station
+ED,Edison Station
+EH,Egg Harbor City Station
+EL,Elberon Station
+EN,Emerson Station
+EO,East Orange Station
+EX,Essex Street Station (PVL)
+EZ,Elizabeth Station
+FA,Little Falls Station
+FH,Far Hills Station
+FW,Fanwood Station
+FZ,Radburn Station
+GD,Garfield Station
+GG,Glen Ridge Station
+GI,Gillette Station
+GK,Glen Rock Boro Hall Station
+GL,Gladstone Station
+GO,Millington Station
+GW,Garwood Station
+HB,Hoboken Terminal
+HD,Hillsdale Station
+HG,High Bridge Station
+HI,Highland Avenue Station
+HL,Hamilton Station
+HN,Hammonton Station
+HP,Lake Hopatcong Station
+HQ,Hackettstown Station
+HS,Montclair Heights Station
+HV,Mount Arlington Station
+HW,Hawthorne Station
+HZ,Hazlet Station
+IF,Clifton Station
+JA,Jersey Avenue Station (Northeast Corridor)
+LA,Spring Lake Station
+LB,Long Branch Station
+LI,Linden Station
+LN,Lyndhurst Station
+LP,Lincoln Park Station
+LS,Little Silver Station
+LW,Lindenwold Station
+LY,Lyons Station
+MA,Madison Station
+MB,Millburn Station
+MC,Bay Street Station
+MD,Middletown New York Station
+MED,MetLife Stadium
+MH,Murray Hill Station
+MI,Middletown New Jersey Station
+MK,Monmouth Park Station
+ML,Mountain Lakes Station
+MP,Metropark Station
+MR,Morristown Station
+MS,Mountain Avenue Station
 MT,Mountain Station
-MV,Mountain View
-MH,Murray Hill
-NN,Nanuet
-NT,Netcong
-NE,Netherwood
-NH,New Bridge Landing
-NB,New Brunswick
-NC,New Carrollton Station
-NV,New Providence
-NY,New York Penn Station
-NA,Newark Airport
-ND,Newark Broad Street
+MU,Metuchen Station
+MV,Mountain View Station
+MW,Maplewood Station
+MX,Morris Plains Station
+MZ,Mahwah Station
+NA,EWR Newark Airport Station
+NB,New Brunswick Station
+ND,Newark Broad Street Station
+NE,Netherwood Station
+NH,New Bridge Landing Station
+NN,Nanuet Station
 NP,Newark Penn Station
-OR,North Branch
-NZ,North Elizabeth
-NF,North Philadelphia
-OD,Oradell
-OG,Orange
-OS,Otisville
-PV,Park Ridge
-PS,Passaic
-RN,Paterson
-PC,Peapack
-PQ,Pearl River
-PN,Pennsauken
-PE,Perth Amboy
-PH,Philadelphia
-PF,Plainfield
-PL,Plauderville
-PP,Point Pleasant Beach
-PO,Port Jervis
-PR,Princeton
-PJ,Princeton Junction
-FZ,Radburn Fair Lawn
-RH,Rahway
-RY,Ramsey Main St
-17,Ramsey Route 17
-RA,Raritan
-RB,Red Bank
-RW,Ridgewood
-RG,River Edge
-RL,Roselle Park
-RF,Rutherford
-CW,Salisbury Mills-Cornwall
-SC,Secaucus Concourse
-TS,Secaucus Lower Lvl
-SE,Secaucus Upper Lvl
-RT,Short Hills
-XG,Sloatsburg
-SM,Somerville
-CH,South Amboy
-SO,South Orange
-LA,Spring Lake
-SV,Spring Valley
-SG,Stirling
-SF,Suffern
-ST,Summit
-TE,Teterboro
-TO,Towaco
-TR,Trenton
-TC,Tuxedo
-US,Union
-UM,Upper Montclair
-WK,Waldwick
-WA,Walnut Street
-WS,Washington Station
-WG,Watchung Avenue
-WT,Watsessing Avenue
-23,Wayne-Route 23
-WM,Wesmont
-WF,Westfield
-WW,Westwood
-WH,White House
-WI,Wilmington Station
-WR,Wood Ridge
-WB,Woodbridge
-WL,Woodcliff Lake
+NT,Netcong Station
+NV,New Providence Station
+NY,New York Penn Station
+NZ,North Elizabeth Station
+OD,Oradell Station
+OG,Orange Station
+OL,Mount Olive Station
+ON,Lebanon Station
+OR,North Branch Station
+OS,Otisville Station
+PC,Peapack Station
+PE,Perth Amboy Station
+PF,Plainfield Station
+PH,30th Street Station Philadelphia
+PJ,Princeton Junction Station
+PL,Plauderville Station
+PN,Pennsauken Transit Center Station
+PO,Port Jervis Station
+PP,Point Pleasant Beach Station
+PQ,Pearl River Station
+PR,Princeton Station
+PS,Passaic Station
+PV,Park Ridge Station
+RA,Raritan Station
+RB,Red Bank Station
+RF,Rutherford Station
+RG,River Edge Station
+RH,Rahway Station
+RL,Roselle Park Station
+RM,Harriman Station
+RN,Paterson Station
+RS,Glen Rock Main Line Station
+RT,Short Hills Station
+RW,Ridgewood Station
+RY,Ramsey Main Street Station
+SE,Secaucus Junction Upper Level
+SF,Suffern Station
+SG,Stirling Station
+SM,Somerville Station
+SO,South Orange Station
+SQ,Manasquan Station
+ST,Summit Station
+SV,Spring Valley Station
+TB,Mount Tabor Station
+TC,Tuxedo Station
+TE,Teterboro Station
+TO,Towaco Station
+TR,Trenton Transit Center
+TS,Secaucus Junction Lower Level
+UF,Ho-Ho-Kus Station
+UM,Upper Montclair Station
+US,Union Station
+UV,Montclair State University Station
+WA,Walnut Street Station
+WB,Woodbridge Station
+WF,Westfield Station
+WG,Watchung Avenue Station
+WH,White House Station
+WK,Waldwick Station
+WL,Woodcliff Lake Station
+WM,Wesmont Station
+WR,Wood Ridge Station
+WT,Watsessing Avenue Station
+WW,Westwood Station
+XC,Cranford Station
+XG,Sloatsburg Station
+XU,Meadowlands Rail Station
+ZM,Montvale Station
