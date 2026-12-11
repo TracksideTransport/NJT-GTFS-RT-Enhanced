@@ -9,6 +9,8 @@ as the Cargo workspace and the `vX.Y.Z` git tag. See [RELEASING.md](RELEASING.md
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-12-11
+
 ### Changed
 
 - **Rail station names match njtransit.com's station list.** The rail `getGTFS` zip names some stops
@@ -100,6 +102,7 @@ First versioned release, and the first published container image.
 - One malformed fare CSV row no longer drops every fare (#9).
 - Underground fare priority, trip lookup, the fare header, and board track labels (#9).
 
-[Unreleased]: https://github.com/TracksideTransport/NJT-GTFS-RT-Enhanced/compare/v0.1.1...HEAD
+[Unreleased]: https://github.com/TracksideTransport/NJT-GTFS-RT-Enhanced/compare/v0.1.2...HEAD
+[0.1.2]: https://github.com/TracksideTransport/NJT-GTFS-RT-Enhanced/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/TracksideTransport/NJT-GTFS-RT-Enhanced/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/TracksideTransport/NJT-GTFS-RT-Enhanced/releases/tag/v0.1.0
