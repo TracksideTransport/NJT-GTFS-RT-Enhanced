@@ -9,6 +9,14 @@ as the Cargo workspace and the `vX.Y.Z` git tag. See [RELEASING.md](RELEASING.md
 
 ## [Unreleased]
 
+### Changed
+
+- **Rail station names match njtransit.com's station list.** The rail `getGTFS` zip names some stops
+  differently from the station list that DepartureVision shows (`PRINCETON JCT.` against
+  `Princeton Junction Station`, `MSU` against `Montclair State University Station`). `/rail/gtfs.zip` now takes each rail station's `stop_name` from the
+  checked-in table `data/stations/rail_station_names.csv`, matched on `stop_code`. Light rail and
+  any stop not in the table keep the name the schedule gives.
+
 ## [0.1.1] - 2026-12-03
 
 ### Fixed
