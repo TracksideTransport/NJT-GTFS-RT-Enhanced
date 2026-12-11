@@ -16,6 +16,10 @@ as the Cargo workspace and the `vX.Y.Z` git tag. See [RELEASING.md](RELEASING.md
   `Princeton Junction Station`, `MSU` against `Montclair State University Station`). `/rail/gtfs.zip` now takes each rail station's `stop_name` from the
   checked-in table `data/stations/rail_station_names.csv`, matched on `stop_code`. Light rail and
   any stop not in the table keep the name the schedule gives.
+- **Trip headsigns follow the renamed stop.** A trip's `trip_headsign` (`NEW YORK PENN STATION`,
+  `TRENTON TRANSIT CENTER`) is rewritten to the new name of the stop it matches, so destination
+  names on departure boards read the same as the station names. Headsigns that match no stop are
+  left as the schedule gives them.
 
 ## [0.1.1] - 2026-12-03
 
