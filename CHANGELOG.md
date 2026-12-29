@@ -9,6 +9,8 @@ as the Cargo workspace and the `vX.Y.Z` git tag. See [RELEASING.md](RELEASING.md
 
 ## [Unreleased]
 
+## [0.1.4] - 2026-12-29
+
 ### Changed
 
 - **A gap in car positions no longer drops the train's cars.** NJ Transit often lists only some of a
@@ -116,7 +118,8 @@ First versioned release, and the first published container image.
 - One malformed fare CSV row no longer drops every fare (#9).
 - Underground fare priority, trip lookup, the fare header, and board track labels (#9).
 
-[Unreleased]: https://github.com/TracksideTransport/NJT-GTFS-RT-Enhanced/compare/v0.1.3...HEAD
+[Unreleased]: https://github.com/TracksideTransport/NJT-GTFS-RT-Enhanced/compare/v0.1.4...HEAD
+[0.1.4]: https://github.com/TracksideTransport/NJT-GTFS-RT-Enhanced/compare/v0.1.3...v0.1.4
 [0.1.3]: https://github.com/TracksideTransport/NJT-GTFS-RT-Enhanced/compare/v0.1.2...v0.1.3
 [0.1.2]: https://github.com/TracksideTransport/NJT-GTFS-RT-Enhanced/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/TracksideTransport/NJT-GTFS-RT-Enhanced/compare/v0.1.0...v0.1.1
