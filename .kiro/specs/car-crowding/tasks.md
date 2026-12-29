@@ -10,7 +10,7 @@ Implementation of `.kiro/specs/car-crowding/`. Issue #12 is not in this list.
 
 - [x] 2. Colour map and CAPACITY parser
   - Map trimmed colours with the unverified thresholds. Ignore `PREV_*` and section percentages.
-  - Parse one train reading and its cars. Sort cars. Drop a carriage list that is not contiguous 1..N.
+  - Parse one train reading and its cars. Sort cars. Fill missing positions with no-data cars and drop a list with a repeated position (issue #28; originally any gap dropped the list).
   - Treat `CREATED_TIME` as America/New_York.
   - _Requirements: 4.1–4.10, 5.1–5.7, 6.5, 6.6, 6.8_
 

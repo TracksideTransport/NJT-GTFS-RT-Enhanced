@@ -86,12 +86,12 @@ These are recorded here, in the design, and in the code comments. They are not N
 #### Acceptance criteria
 
 1. The proxy SHALL flatten `SECTIONS[].CARS[]` and sort by `CAR_POSITION` ascending.
-2. WHEN the sorted positions are exactly 1, 2, …, N, the proxy SHALL emit one `CarriageDetails` per car: `id` and `label` from `CAR_NO`, `carriage_sequence` from `CAR_POSITION`, plus that car’s status and percentage.
-3. IF a position is missing, duplicated, or not the contiguous range 1..N, THEN the proxy SHALL omit `multi_carriage_details` for that train and SHALL still set train-level occupancy when the train colour is known.
-4. A car with no usable `CAR_NO` or `CAR_POSITION` SHALL be dropped before the contiguity check.
+2. The proxy SHALL emit one `CarriageDetails` per reported car, without renumbering: `id` and `label` from `CAR_NO`, `carriage_sequence` from `CAR_POSITION`, plus that car’s status and percentage.
+3. IF a position from 1 to the highest reported is missing, THEN the proxy SHALL emit a `CarriageDetails` at that `carriage_sequence` with `NO_DATA_AVAILABLE`, `-1`, and no `id` or `label`. IF a position is duplicated, THEN the proxy SHALL omit `multi_carriage_details` for that train and SHALL still set train-level occupancy when the train colour is known.
+4. A car with no usable `CAR_NO` or `CAR_POSITION` SHALL be dropped before gaps are filled. A `CAR_POSITION` above 32 SHALL be ignored.
 5. The proxy SHALL NOT emit `NOT_BOARDABLE`. `CAR_REST` SHALL NOT be copied into `label` (`label` is `CAR_NO` only).
 6. A car whose colour is known SHALL use Requirement 4 for `occupancy_status`. Its `occupancy_percentage` SHALL be the parsed integer, or `-1` when the percentage does not parse.
-7. The proxy SHALL NOT invent a carriage for a locomotive or any car that is not in `CARS[]`.
+7. Except for a missing position under criterion 3, the proxy SHALL NOT invent a carriage for a locomotive or any car that is not in `CARS[]`.
 
 ### Requirement 6: Join and staleness
 
@@ -142,7 +142,7 @@ These are recorded here, in the design, and in the code comments. They are not N
 2. WHERE `CAPACITY[0]` does not match criterion 1, the proxy SHALL behave as in Requirements 4 to 6, unchanged.
 3. The proxy SHALL read an entry only through `VEHICLE_NO`, `CREATED_TIME`, `CAR_NO`, `CAR_POSITION`, `CUR_CAPACITY_COLOR`, and `CUR_PERCENTAGE`, and SHALL NOT read `CUR_PASSENGER_COUNT` or any other key.
 4. The proxy SHALL skip entries whose `VEHICLE_NO` differs from the first entry's (`tracks::same_train`), and entries with no `CREATED_TIME`, `CAR_NO`, or usable `CAR_POSITION`.
-5. The proxy SHALL emit carriages by Requirement 5 (sort, contiguity 1..N, colour and percentage per Requirement 4). A car whose `CUR_PERCENTAGE` is missing SHALL keep its colour status and use `-1`.
+5. The proxy SHALL emit carriages by Requirement 5 (sort, gaps filled, repeats rejected, colour and percentage per Requirement 4). A car whose `CUR_PERCENTAGE` is missing SHALL keep its colour status and use `-1`.
 6. The proxy SHALL NOT set train-level `occupancy_status` or `occupancy_percentage` for this shape, and SHALL NOT compute them from the cars.
 7. The reading's `CREATED_TIME` SHALL be the oldest among the accepted cars.
 8. TODO(#15): once a real payload shows how a passenger count relates to a percentage, add the mapping and a requirement for it. Until then no mapping SHALL be guessed.

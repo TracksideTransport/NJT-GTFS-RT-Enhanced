@@ -13,7 +13,7 @@ The operator runs one process for their own portal account. Downstream tools suc
 When the operator turns it on, `GET /rail/vehicle-positions.pb` gains:
 
 - a train-level `occupancy_status` and, when the reading has a number, `occupancy_percentage`
-- `multi_carriage_details`, one carriage per car, when car positions are contiguous from 1
+- `multi_carriage_details`, one carriage per car, with a no-data carriage at each position NJ Transit skips
 
 The source is `CAPACITY` on TrainData `getTrainSchedule19Rec`, the same station-board call the optional track-board poller already uses. The proxy does not add a new NJ Transit endpoint for this feature.
 

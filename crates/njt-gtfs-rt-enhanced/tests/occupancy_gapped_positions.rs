@@ -1,4 +1,4 @@
-//! Synthetic reconstructions of live gapped and duplicate CAR_POSITION lists (#26).
+//! Synthetic reconstructions of live gapped and duplicate CAR_POSITION lists (#26, #28).
 
 use gtfs_realtime::vehicle_position::OccupancyStatus;
 use gtfs_realtime::{FeedEntity, FeedHeader, FeedMessage, VehiclePosition};
@@ -50,10 +50,51 @@ fn fixture_is_labelled_synthetic() {
     assert!(note.contains("Not an NJ Transit capture"));
 }
 
+/// `(carriage_sequence, id, label, occupancy_status, occupancy_percentage)` per carriage.
+type Row = (u32, Option<String>, Option<String>, i32, i32);
+
+fn rows(vehicle: &VehiclePosition) -> Vec<Row> {
+    vehicle
+        .multi_carriage_details
+        .iter()
+        .map(|car| {
+            (
+                car.carriage_sequence.expect("sequence"),
+                car.id.clone(),
+                car.label.clone(),
+                car.occupancy_status.expect("status"),
+                car.occupancy_percentage.expect("percentage"),
+            )
+        })
+        .collect()
+}
+
+fn car(sequence: u32, number: &str, status: OccupancyStatus, percentage: i32) -> Row {
+    let number = Some(number.to_string());
+    (sequence, number.clone(), number, status as i32, percentage)
+}
+
+fn no_data(sequence: u32) -> Row {
+    (
+        sequence,
+        None,
+        None,
+        OccupancyStatus::NoDataAvailable as i32,
+        -1,
+    )
+}
+
 #[test]
-fn missing_position_1_or_duplicate_position_drops_carriages_and_keeps_train_level() {
+fn a_missing_position_1_is_a_no_data_carriage() {
     let train_1625 = merged("1625");
-    assert!(train_1625.multi_carriage_details.is_empty());
+    assert_eq!(
+        rows(&train_1625),
+        vec![
+            no_data(1),
+            car(2, "6514", OccupancyStatus::FewSeatsAvailable, 63),
+            car(3, "6770", OccupancyStatus::StandingRoomOnly, 71),
+        ]
+    );
     assert_eq!(
         train_1625.occupancy_status,
         Some(OccupancyStatus::StandingRoomOnly as i32)
@@ -61,13 +102,21 @@ fn missing_position_1_or_duplicate_position_drops_carriages_and_keeps_train_leve
     assert_eq!(train_1625.occupancy_percentage, Some(67));
 
     let train_1165 = merged("1165");
-    assert!(train_1165.multi_carriage_details.is_empty());
     assert_eq!(
-        train_1165.occupancy_status,
-        Some(OccupancyStatus::Empty as i32)
+        rows(&train_1165),
+        vec![
+            no_data(1),
+            car(2, "6751", OccupancyStatus::Empty, 0),
+            car(3, "6581", OccupancyStatus::ManySeatsAvailable, 20),
+            car(4, "6797", OccupancyStatus::Empty, 0),
+            car(5, "6763", OccupancyStatus::Empty, 0),
+            car(6, "6706", OccupancyStatus::Empty, 0),
+        ]
     );
-    assert_eq!(train_1165.occupancy_percentage, Some(5));
+}
 
+#[test]
+fn a_duplicate_position_drops_carriages_and_keeps_train_level() {
     let train_1122 = merged("1122");
     assert!(train_1122.multi_carriage_details.is_empty());
     assert_eq!(

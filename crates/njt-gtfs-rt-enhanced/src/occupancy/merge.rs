@@ -288,8 +288,8 @@ fn write_reading(vehicle: &mut VehiclePosition, reading: &TrainReading) -> bool 
         vehicle.multi_carriage_details = cars
             .iter()
             .map(|car| gtfs_realtime::vehicle_position::CarriageDetails {
-                id: Some(car.id.clone()),
-                label: Some(car.label.clone()),
+                id: car.id.clone(),
+                label: car.label.clone(),
                 occupancy_status: Some(car.status),
                 occupancy_percentage: Some(car.percentage),
                 carriage_sequence: Some(car.sequence),

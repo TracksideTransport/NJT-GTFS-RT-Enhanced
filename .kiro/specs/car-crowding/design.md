@@ -65,9 +65,9 @@ One train:
 - `created_at` as UTC, from the Eastern wall time
 - `status: Option<OccupancyStatus>` — `None` means omit train-level status (colour was not green, yellow, or red)
 - `percentage: Option<u32>` — omitted when the train percentage does not parse, or when the train colour has no data
-- `carriages: Option<Vec<Carriage>>` — `None` when positions are not contiguous 1..N
+- `carriages: Option<Vec<Carriage>>` — numbered 1..N with gaps filled; `None` when no car is usable or a position repeats
 
-A carriage has `id`, `label` (same string), `sequence`, `status`, and `percentage` (`i32`, `-1` when that car has no percentage).
+A carriage has `id`, `label` (same string, both absent for a filled gap), `sequence`, `status`, and `percentage` (`i32`, `-1` when that car has no percentage).
 
 ### Colour
 
@@ -86,9 +86,9 @@ Yellow stays `FEW_SEATS_AVAILABLE` even when the percentage is below 5 or above 
 
 ### Cars
 
-Flatten every section’s `CARS`, drop a car with a blank `CAR_NO` or a `CAR_POSITION` that is not an integer `>= 1`, sort by position, and emit only when the positions are exactly `1..=N`. The synthetic yellow/red fixture has positions 2, 4, 5, and 7, so its carriage list is omitted and the train-level red status remains.
+Flatten every section’s `CARS`, drop a car with a blank `CAR_NO` or a `CAR_POSITION` that is not an integer `>= 1`, ignore a position above 32, and sort by position. Each missing position from 1 to the highest reported becomes a carriage with `NO_DATA_AVAILABLE`, `-1`, and no `id` or `label`. A repeated position omits the list. The synthetic yellow/red fixture has positions 2, 4, 5, and 7, so it emits seven carriages, with 1, 3, and 6 as no data.
 
-`CAR_POSITION` is copied to `carriage_sequence`. The spec assumption is that 1 is the front of the train in its direction of travel. The proto tells consumers to discard the whole list when the sequence is not contiguous, which is why a gap drops the list rather than renumbering.
+`CAR_POSITION` is copied to `carriage_sequence`. The spec assumption is that 1 is the front of the train in its direction of travel. The proto tells consumers to discard the whole list when the sequence is not contiguous, which is why gaps are filled. Reported cars are never renumbered (issue #28).
 
 ### Join
 
@@ -150,7 +150,7 @@ With the default track-board list also on, `SE`, `NP`, `MP`, and `TR` are in bot
 Synthetic fixtures only.
 
 - Inline JSON for empty `CAPACITY`, each colour, a leading space, sorting, gaps, stale time, leading-zero match, and a pre-set upstream occupancy.
-- `crates/njt-gtfs-rt-enhanced/fixtures/synthetic-yellow-red-grey.json` for the hand-written yellow, red, and grey cars. The file’s `_note` says it is synthetic. Positions are not contiguous, so the test expects a train-level red status and no carriage list.
+- `crates/njt-gtfs-rt-enhanced/fixtures/synthetic-yellow-red-grey.json` for the hand-written yellow, red, and grey cars. The file’s `_note` says it is synthetic. Positions have gaps, so the test expects a train-level red status and no-data carriages at 1, 3, and 6.
 - A `BoardFetcher` test double. One poll round records `fetch_station_board` calls and nothing else. A station that is in both the track list and the occupancy list is requested once.
 - HTTP tests against wiremock, as the existing proxy tests do. With crowding off, the vehicle response is unchanged and `x-njt-occupancy` is `passthrough`. With crowding on and an empty cache, the header is still `passthrough` and the board path is not called during the GET. `/healthz` shows the new fields.
 
@@ -169,7 +169,7 @@ Rust items follow `AGENTS.md`: module map, and `# Arguments`, `# Returns`, `# Er
 | `CAPACITY[0]` is a train object with `SECTIONS[].CARS[]` | Implemented, synthetic-fixture tests | `reading_from_item`, `carriages_from` |
 | `CAPACITY[]` is one entry per car with `CUR_PASSENGER_COUNT` and a colour | Reported 3 Dec 2026, unconfirmed | `is_car_entry`, `reading_from_car_entries` |
 
-The two paths share `car_from` (car colour and percentage through `map_car`) and `contiguous` (sort and 1..N check), so the car rules cannot drift apart. The per-car path is chosen only when `CAPACITY[0]` has `CAR_NO` and `CAR_POSITION` and no `SECTIONS`; the train object seen so far has neither key at its top level, so its behaviour does not change.
+The two paths share `car_from` (car colour and percentage through `map_car`) and `fill_gaps` (sort, position cap, repeat check, and gap filling), so the car rules cannot drift apart. The per-car path is chosen only when `CAPACITY[0]` has `CAR_NO` and `CAR_POSITION` and no `SECTIONS`; the train object seen so far has neither key at its top level, so its behaviour does not change.
 
 For the per-car shape: no train-level status or percentage (no known key, and averaging cars would be a guess); entries for another `VEHICLE_NO` are skipped; the reading's `CREATED_TIME` is the oldest car's, so one stale car ages the reading out early; `CUR_PASSENGER_COUNT` is not read.
 

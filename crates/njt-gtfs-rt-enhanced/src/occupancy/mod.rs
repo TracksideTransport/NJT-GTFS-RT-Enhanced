@@ -1,8 +1,9 @@
 //! Car-level crowding and consist from TrainData station boards.
 //!
-//! `GET /rail/vehicle-positions.pb` gains `occupancy_status` and, when the car
-//! positions are contiguous 1..N, `multi_carriage_details` (`id` and `label`
-//! from `CAR_NO`, `carriage_sequence` from `CAR_POSITION`). Empty
+//! `GET /rail/vehicle-positions.pb` gains `occupancy_status` and
+//! `multi_carriage_details` (`id` and `label` from `CAR_NO`,
+//! `carriage_sequence` from `CAR_POSITION`). A position NJ Transit skips
+//! becomes a carriage with no data. A repeated position drops the list. Empty
 //! `vehicle.id` and `vehicle.label` are filled with `VEHICLE_NO`. The source
 //! is `CAPACITY` on `getTrainSchedule19Rec`. Polling is on by default when rail
 //! credentials are set; `NJT_OCCUPANCY=off` turns it off.
@@ -255,7 +256,7 @@ mod tests {
     }
 
     #[test]
-    fn cars_are_sorted_and_a_gap_drops_the_list() {
+    fn cars_are_sorted_and_a_gap_becomes_a_no_data_car() {
         let sorted = reading(
             r##"{"VEHICLE_NO":"1","CREATED_TIME":"01-Dec-2026 03:05:25 PM","CUR_CAPACITY_COLOR":"#0B6623","CUR_PERCENTAGE":"10","SECTIONS":[
                 {"CUR_PERCENTAGE":"99","CARS":[
@@ -270,16 +271,18 @@ mod tests {
         );
         let cars = sorted.carriages.expect("contiguous");
         assert_eq!(
-            cars.iter().map(|car| car.id.as_str()).collect::<Vec<_>>(),
+            cars.iter()
+                .filter_map(|car| car.id.as_deref())
+                .collect::<Vec<_>>(),
             vec!["A", "B", "C"]
         );
-        assert_eq!(cars[0].label, "A");
+        assert_eq!(cars[0].label.as_deref(), Some("A"));
         assert_eq!(cars[0].sequence, 1);
         assert_eq!(cars[0].status, OccupancyStatus::Empty as i32);
         assert_eq!(cars[1].status, OccupancyStatus::StandingRoomOnly as i32);
         assert_eq!(cars[1].percentage, 121);
         assert_eq!(cars[2].status, OccupancyStatus::FewSeatsAvailable as i32);
-        assert_eq!(cars[2].label, "C");
+        assert_eq!(cars[2].label.as_deref(), Some("C"));
 
         let gapped = reading(
             r##"{"VEHICLE_NO":"1","CREATED_TIME":"01-Dec-2026 03:05:25 PM","CUR_CAPACITY_COLOR":"#FF0000","CUR_PERCENTAGE":"10","SECTIONS":[{"CARS":[
@@ -287,7 +290,14 @@ mod tests {
                 {"CAR_NO":"C","CAR_POSITION":"3","CUR_CAPACITY_COLOR":"#000000","CUR_PERCENTAGE":"0"}
             ]}]}"##,
         );
-        assert!(gapped.carriages.is_none());
+        let cars = gapped.carriages.expect("gap filled");
+        assert_eq!(cars.len(), 3);
+        assert_eq!(cars[1].sequence, 2);
+        assert_eq!(cars[1].id, None);
+        assert_eq!(cars[1].label, None);
+        assert_eq!(cars[1].status, OccupancyStatus::NoDataAvailable as i32);
+        assert_eq!(cars[1].percentage, -1);
+        assert_eq!(cars[2].id.as_deref(), Some("C"));
         assert_eq!(
             gapped.status,
             Some(OccupancyStatus::StandingRoomOnly as i32)
@@ -323,7 +333,14 @@ mod tests {
         let cars = train.carriages.expect("contiguous 1..4");
         let rows: Vec<_> = cars
             .iter()
-            .map(|car| (car.id.as_str(), car.sequence, car.status, car.percentage))
+            .map(|car| {
+                (
+                    car.id.as_deref().unwrap_or(""),
+                    car.sequence,
+                    car.status,
+                    car.percentage,
+                )
+            })
             .collect();
         assert_eq!(
             rows,
@@ -336,24 +353,77 @@ mod tests {
         );
     }
 
+    /// A train with cars `C0`, `C1`, … at the given `CAR_POSITION` values.
+    fn train_at(positions: &[&str]) -> TrainReading {
+        let cars = positions
+            .iter()
+            .enumerate()
+            .map(|(index, position)| {
+                format!(
+                    r##"{{"CAR_NO":"C{index}","CAR_POSITION":"{position}","CUR_CAPACITY_COLOR":"#0B6623","CUR_PERCENTAGE":"1"}}"##
+                )
+            })
+            .collect::<Vec<_>>()
+            .join(",");
+        reading(&format!(
+            r##"{{"VEHICLE_NO":"1","CREATED_TIME":"01-Dec-2026 03:05:25 PM","CUR_CAPACITY_COLOR":"#0B6623","CUR_PERCENTAGE":"9","SECTIONS":[{{"CARS":[{cars}]}}]}}"##
+        ))
+    }
+
     #[test]
-    fn sectioned_shape_drops_carriages_unless_positions_are_one_to_n() {
-        for positions in [["2", "3"], ["1", "3"], ["1", "1"]] {
-            let raw = format!(
-                r##"{{"VEHICLE_NO":"1","CREATED_TIME":"01-Dec-2026 03:05:25 PM","CUR_CAPACITY_COLOR":"#0B6623","CUR_PERCENTAGE":"9","SECTIONS":[{{"CARS":[
-                    {{"CAR_NO":"A","CAR_POSITION":"{}","CUR_CAPACITY_COLOR":"#0B6623","CUR_PERCENTAGE":"1"}},
-                    {{"CAR_NO":"B","CAR_POSITION":"{}","CUR_CAPACITY_COLOR":"#0B6623","CUR_PERCENTAGE":"1"}}
-                ]}}]}}"##,
-                positions[0], positions[1]
-            );
-            let train = reading(&raw);
+    fn missing_positions_are_filled_and_reported_cars_keep_theirs() {
+        for (positions, expected) in [
+            (vec!["2", "3"], vec![None, Some("C0"), Some("C1")]),
+            (vec!["1", "3"], vec![Some("C0"), None, Some("C1")]),
+            (
+                vec!["7", "1", "4", "6"],
+                vec![
+                    Some("C1"),
+                    None,
+                    None,
+                    Some("C2"),
+                    None,
+                    Some("C3"),
+                    Some("C0"),
+                ],
+            ),
+        ] {
+            let train = train_at(&positions);
+            let cars = train.carriages.expect("cars");
+            let ids: Vec<_> = cars.iter().map(|car| car.id.as_deref()).collect();
+            assert_eq!(ids, expected, "{positions:?}");
+            let sequences: Vec<_> = cars.iter().map(|car| car.sequence).collect();
+            let wanted: Vec<_> = (1..=cars.len() as u32).collect();
+            assert_eq!(sequences, wanted, "{positions:?}");
+        }
+    }
+
+    #[test]
+    fn a_repeated_position_still_drops_the_list() {
+        for positions in [
+            vec!["1", "1"],
+            vec!["1", "2", "3", "3"],
+            vec!["2", "5", "5"],
+        ] {
+            let train = train_at(&positions);
             assert!(train.carriages.is_none(), "{positions:?}");
             assert_eq!(train.percentage, Some(9), "train level survives");
         }
     }
 
     #[test]
-    fn sectioned_shape_skips_position_zero_before_the_contiguity_check() {
+    fn a_position_past_the_cap_is_ignored() {
+        let at_cap = train_at(&["1", "32"]);
+        assert_eq!(at_cap.carriages.expect("cars").len(), 32);
+
+        let absurd = train_at(&["1", "3", "33", "4294967295"]);
+        assert_eq!(absurd.carriages.expect("cars").len(), 3);
+
+        assert!(train_at(&["4294967295"]).carriages.is_none());
+    }
+
+    #[test]
+    fn sectioned_shape_skips_position_zero() {
         let train = reading(
             r##"{"VEHICLE_NO":"1","CREATED_TIME":"01-Dec-2026 03:05:25 PM","CUR_CAPACITY_COLOR":"#0B6623","CUR_PERCENTAGE":"9","SECTIONS":[{"CARS":[
                 {"CAR_NO":"X","CAR_POSITION":"0","CUR_CAPACITY_COLOR":"#0B6623","CUR_PERCENTAGE":"1"},
@@ -404,7 +474,14 @@ mod tests {
         let cars = train.carriages.expect("contiguous");
         let rows: Vec<_> = cars
             .iter()
-            .map(|car| (car.id.as_str(), car.sequence, car.status, car.percentage))
+            .map(|car| {
+                (
+                    car.id.as_deref().unwrap_or(""),
+                    car.sequence,
+                    car.status,
+                    car.percentage,
+                )
+            })
             .collect();
         assert_eq!(
             rows,
@@ -419,7 +496,7 @@ mod tests {
     #[test]
     fn per_car_entries_are_tolerant_only_where_keys_are_known() {
         let t = "01-Dec-2026 03:05:25 PM";
-        // A gap drops the carriage list (reading still exists, no carriages).
+        // A gap is filled the same way as in the sectioned shape.
         let gap = reading(
             &[
                 car_entry("1", t, "A", "1", "#0B6623", "1"),
@@ -427,7 +504,9 @@ mod tests {
             ]
             .join(","),
         );
-        assert!(gap.carriages.is_none());
+        let cars = gap.carriages.expect("gap filled");
+        assert_eq!(cars.len(), 3);
+        assert_eq!(cars[1].id, None);
         // Entries for another train, or with an unusable position, are skipped.
         let mixed = reading(
             &[
@@ -508,7 +587,7 @@ mod tests {
     }
 
     #[test]
-    fn synthetic_yellow_red_grey_fixture_keeps_the_train_and_drops_gapped_cars() {
+    fn synthetic_yellow_red_grey_fixture_keeps_the_train_and_fills_gaps() {
         let value: serde_json::Value = serde_json::from_str(YELLOW_RED_GREY).expect("fixture");
         let note = value["_note"].as_str().expect("note");
         assert!(note.contains("SYNTHETIC"));
@@ -522,7 +601,20 @@ mod tests {
             readings[0].status,
             Some(OccupancyStatus::StandingRoomOnly as i32)
         );
-        assert!(readings[0].carriages.is_none());
+        let cars = readings[0].carriages.as_ref().expect("cars");
+        let ids: Vec<_> = cars.iter().map(|car| car.id.as_deref()).collect();
+        assert_eq!(
+            ids,
+            vec![
+                None,
+                Some("7617"),
+                None,
+                Some("7628"),
+                Some("7548"),
+                None,
+                Some("7525"),
+            ]
+        );
     }
 
     #[test]
