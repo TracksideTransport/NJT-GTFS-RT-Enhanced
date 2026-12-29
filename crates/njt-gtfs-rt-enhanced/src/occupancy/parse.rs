@@ -23,6 +23,10 @@ use chrono_tz::America::New_York;
 
 use super::color::{map_car, map_train};
 
+/// Highest `CAR_POSITION` read. No NJ Transit train is near this long, and the
+/// cap stops a bad value from producing a huge list of filled positions.
+const MAX_CAR_POSITION: u32 = 32;
+
 /// One train's crowding reading.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct TrainReading {
@@ -34,17 +38,19 @@ pub struct TrainReading {
     pub status: Option<i32>,
     /// Train `occupancy_percentage`. `None` omits the field.
     pub percentage: Option<u32>,
-    /// Cars in `carriage_sequence` order. `None` when positions are not 1..N.
+    /// Cars in `carriage_sequence` order, numbered 1..N with gaps filled. `None`
+    /// when no car is usable or a position repeats.
     pub carriages: Option<Vec<CarriageReading>>,
 }
 
 /// One car that can become a `CarriageDetails`.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct CarriageReading {
-    /// `CAR_NO`. Also used as `label`.
-    pub id: String,
-    /// Passenger-facing label. This is `CAR_NO`, not a restroom note.
-    pub label: String,
+    /// `CAR_NO`. Also used as `label`. `None` for a position NJ Transit skipped.
+    pub id: Option<String>,
+    /// Passenger-facing label. This is `CAR_NO`, not a restroom note. `None` for
+    /// a position NJ Transit skipped.
+    pub label: Option<String>,
     /// `CAR_POSITION`. Position 1 is treated as the front of the train.
     pub sequence: u32,
     /// Car `occupancy_status`, including `NO_DATA_AVAILABLE`.
@@ -235,7 +241,7 @@ fn is_car_entry(entry: &serde_json::Value) -> bool {
 ///
 /// # Returns
 ///
-/// A reading with carriages (positions must be exactly 1..N), or `None` when
+/// A reading with carriages (gaps filled, repeats rejected), or `None` when
 /// the first entry has no `VEHICLE_NO` or no entry has a usable `CREATED_TIME`.
 /// Entries for a different `VEHICLE_NO`, or without `CAR_NO`, `CAR_POSITION`, or
 /// `CREATED_TIME`, are skipped.
@@ -283,7 +289,7 @@ fn reading_from_car_entries(entries: &[serde_json::Value]) -> Option<TrainReadin
         created_at: created_at?,
         status: None,
         percentage: None,
-        carriages: contiguous(cars),
+        carriages: fill_gaps(cars),
     })
 }
 
@@ -322,23 +328,29 @@ fn car_from(car: &serde_json::Value) -> Option<CarriageReading> {
     let (status, percentage) =
         map_car(text(car, "CUR_CAPACITY_COLOR"), text(car, "CUR_PERCENTAGE"));
     Some(CarriageReading {
-        id: id.to_string(),
-        label: id.to_string(),
+        id: Some(id.to_string()),
+        label: Some(id.to_string()),
         sequence,
         status,
         percentage,
     })
 }
 
-/// Sorts cars by position and keeps them only when positions are exactly 1..N.
+/// Sorts cars by position and fills each missing position with a no-data car.
+///
+/// NJ Transit often lists only some of a train's cars. GTFS-Realtime consumers
+/// discard a sequence with a hole, so every position from 1 to the highest one
+/// reported gets a carriage. Reported cars keep their `CAR_POSITION`. Cars
+/// missing behind the last reported one cannot be detected.
 ///
 /// # Arguments
 ///
-/// * `cars` — Cars in any order.
+/// * `cars` — Cars in any order. A position above [`MAX_CAR_POSITION`] is ignored.
 ///
 /// # Returns
 ///
-/// The sorted cars, or `None` when empty or when a position skips or repeats.
+/// Carriages numbered 1..N, or `None` when no car is usable or two cars share
+/// a position. A shared position does not say which car is where.
 ///
 /// # Errors
 ///
@@ -353,21 +365,82 @@ fn car_from(car: &serde_json::Value) -> Option<CarriageReading> {
 /// ```
 /// use njt_gtfs_rt_enhanced::occupancy::parse_capacity;
 ///
-/// assert!(parse_capacity(br##"{"ITEMS":[{"CAPACITY":[{"CAR_NO":"A","CAR_POSITION":"2"}]}]}"##).is_empty());
+/// let raw = br##"{"ITEMS":[{"CAPACITY":[{
+///   "VEHICLE_NO":"9",
+///   "CREATED_TIME":"01-Dec-2026 03:05:25 PM",
+///   "SECTIONS":[{"CARS":[{"CAR_NO":"A","CAR_POSITION":"2"}]}]
+/// }]}]}"##;
+/// let cars = parse_capacity(raw)[0].carriages.clone().expect("cars");
+/// assert_eq!((cars[0].sequence, cars[0].id.as_deref()), (1, None));
+/// assert_eq!((cars[1].sequence, cars[1].id.as_deref()), (2, Some("A")));
 /// ```
-fn contiguous(mut cars: Vec<CarriageReading>) -> Option<Vec<CarriageReading>> {
-    if cars.is_empty() {
+fn fill_gaps(mut cars: Vec<CarriageReading>) -> Option<Vec<CarriageReading>> {
+    cars.retain(|car| car.sequence <= MAX_CAR_POSITION);
+    cars.sort_by_key(|car| car.sequence);
+    if cars
+        .windows(2)
+        .any(|pair| pair[0].sequence == pair[1].sequence)
+    {
         return None;
     }
-    cars.sort_by_key(|car| car.sequence);
-    let ok = cars
-        .iter()
-        .enumerate()
-        .all(|(index, car)| car.sequence == index as u32 + 1);
-    ok.then_some(cars)
+    let last = cars.last()?.sequence;
+    let mut reported = cars.into_iter().peekable();
+    let filled = (1..=last)
+        .map(|sequence| {
+            reported
+                .next_if(|car| car.sequence == sequence)
+                .unwrap_or_else(|| no_data_car(sequence))
+        })
+        .collect();
+    Some(filled)
 }
 
-/// Flattens cars and keeps them only when positions are exactly 1..N.
+/// Builds the carriage for a position NJ Transit did not report.
+///
+/// # Arguments
+///
+/// * `sequence` — The missing `CAR_POSITION`.
+///
+/// # Returns
+///
+/// A carriage with no `id` or `label`, `NO_DATA_AVAILABLE`, and `-1`.
+///
+/// # Errors
+///
+/// This function does not return an error.
+///
+/// # Panics
+///
+/// This function does not panic.
+///
+/// # Examples
+///
+/// ```
+/// use gtfs_realtime::vehicle_position::OccupancyStatus;
+/// use njt_gtfs_rt_enhanced::occupancy::parse_capacity;
+///
+/// let raw = br##"{"ITEMS":[{"CAPACITY":[{
+///   "VEHICLE_NO":"9",
+///   "CREATED_TIME":"01-Dec-2026 03:05:25 PM",
+///   "SECTIONS":[{"CARS":[{"CAR_NO":"A","CAR_POSITION":"2"}]}]
+/// }]}]}"##;
+/// let cars = parse_capacity(raw)[0].carriages.clone().expect("cars");
+/// let missing = &cars[0];
+/// assert_eq!(missing.status, OccupancyStatus::NoDataAvailable as i32);
+/// assert_eq!(missing.percentage, -1);
+/// ```
+fn no_data_car(sequence: u32) -> CarriageReading {
+    let (status, percentage) = map_car(None, None);
+    CarriageReading {
+        id: None,
+        label: None,
+        sequence,
+        status,
+        percentage,
+    }
+}
+
+/// Flattens every section's cars into one carriage list, filling gaps.
 ///
 /// # Arguments
 ///
@@ -375,8 +448,8 @@ fn contiguous(mut cars: Vec<CarriageReading>) -> Option<Vec<CarriageReading>> {
 ///
 /// # Returns
 ///
-/// Sorted carriages, or `None` when there are no usable cars or the positions
-/// skip or repeat a number. The train-level fields are unaffected.
+/// Carriages numbered 1..N, or `None` when there are no usable cars or a
+/// position repeats. The train-level fields are unaffected.
 ///
 /// # Errors
 ///
@@ -402,7 +475,7 @@ fn contiguous(mut cars: Vec<CarriageReading>) -> Option<Vec<CarriageReading>> {
 ///   ]}]
 /// }]}]}"##;
 /// let cars = parse_capacity(raw)[0].carriages.clone().expect("cars");
-/// assert_eq!(cars[0].id, "A");
+/// assert_eq!(cars[0].id.as_deref(), Some("A"));
 /// assert_eq!(cars[1].sequence, 2);
 /// ```
 fn carriages_from(capacity: &serde_json::Value) -> Option<Vec<CarriageReading>> {
@@ -414,7 +487,7 @@ fn carriages_from(capacity: &serde_json::Value) -> Option<Vec<CarriageReading>> 
         };
         cars.extend(list.iter().filter_map(car_from));
     }
-    contiguous(cars)
+    fill_gaps(cars)
 }
 
 /// Keeps the newer reading when `VEHICLE_NO` matches, ignoring leading zeros.
